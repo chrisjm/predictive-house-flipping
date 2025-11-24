@@ -1,0 +1,41 @@
+<script lang="ts">
+	import { tick } from 'svelte';
+	import Confetti from 'svelte-confetti';
+	import { Popover } from 'svelte-ux';
+
+	let { toggleOnce = true, relative = true, children, name } = $props();
+
+	let active = $state<boolean>(false);
+	let open = $state<boolean>(false);
+
+	async function click() {
+		if (toggleOnce) {
+			active = !active;
+			return;
+		}
+
+		active = false;
+		await tick();
+		active = true;
+	}
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<span onclick={click} class="{relative ? 'relative' : ''} z-[50]">
+	<Popover placement="top" offset={2} bind:open>
+		{@render children?.()}
+	</Popover>
+	<span
+		onclick={() => (open = !open)}
+		class="cursor-pointer text-gray-400 underline decoration-dotted transition-colors hover:text-blue-600"
+	>
+		{name}
+	</span>
+
+	{#if active}
+		<div class="absolute top-[50%] left-[50%]">
+			<Confetti cone amount={100} />
+		</div>
+	{/if}
+</span>
