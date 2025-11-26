@@ -7,11 +7,20 @@
 
 	let active = $state<boolean>(false);
 	let open = $state<boolean>(false);
+	let hasFired = false;
 
-	async function click() {
-		if (toggleOnce) {
-			active = !active;
+	async function handleClick() {
+		const next = !open;
+		open = next;
+
+		if (!next) {
+			active = false;
 			return;
+		}
+
+		if (toggleOnce) {
+			if (hasFired) return;
+			hasFired = true;
 		}
 
 		active = false;
@@ -22,12 +31,12 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<span onclick={click} class="{relative ? 'relative' : ''} z-[50]">
+<span class="{relative ? 'relative' : ''} z-[50]">
 	<Popover placement="top" offset={2} bind:open>
 		{@render children?.()}
 	</Popover>
 	<span
-		onclick={() => (open = !open)}
+		onclick={handleClick}
 		class="cursor-pointer text-gray-400 underline decoration-dotted transition-colors hover:text-blue-600"
 	>
 		{name}
