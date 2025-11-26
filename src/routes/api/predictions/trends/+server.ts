@@ -7,8 +7,15 @@ export const GET: RequestHandler = async ({ url }) => {
 	const geoId = url.searchParams.get('geo_id');
 	const propertyType = url.searchParams.get('property_type');
 
-	if (!geoId) {
-		return json({ error: 'Missing required parameter: geoId' }, { status: 400 });
+	if (!geoId || !propertyType) {
+		return json(
+			{ error: 'Missing required parameters: geo_id, and/or property_type' },
+			{ status: 400 }
+		);
+	}
+
+	if (propertyType !== 'house' && propertyType !== 'condo') {
+		return json({ error: 'Invalid property_type. Expected "house" or "condo".' }, { status: 400 });
 	}
 
 	try {
@@ -36,18 +43,17 @@ export const GET: RequestHandler = async ({ url }) => {
 				avg_walkability_score as avgWalkabilityScore,
 				avg_permit_fee as avgPermitFee,
 
-				${
-					propertyType === 'house'
-						? [
-								'avg_building_sqft as avgBuildingSqft',
-								'avg_num_bedrooms as avgNumBedrooms',
-								'avg_num_baths as avgNumBaths',
-								'pct_central_air as pctCentralAir',
-								'pct_garage_attached as pctGarageAttached',
-								'median_hpi_1q_return as medianHpi1qReturn'
-							].join(',') + ','
-						: ''
-				}
+				${propertyType === 'house'
+				? [
+					'avg_building_sqft as avgBuildingSqft',
+					'avg_num_bedrooms as avgNumBedrooms',
+					'avg_num_baths as avgNumBaths',
+					'pct_central_air as pctCentralAir',
+					'pct_garage_attached as pctGarageAttached',
+					'median_hpi_1q_return as medianHpi1qReturn'
+				].join(',') + ','
+				: ''
+			}
 
 				total_plumbing_permits as totalPlumbingPermits,
 				total_electrical_permits as totalElectricalPermits,

@@ -20,6 +20,7 @@ class MapState {
 	currentMaxRate = $state<number>(0.05);
 	selectedBasemap = $state<BasemapId>('cartodb_light');
 	colorScale = $state<((value: number) => string) | null>(null);
+	currentLayerRequestId = $state<number>(0);
 }
 export const mapState = new MapState();
 
@@ -209,6 +210,7 @@ export const setBasemap = (id: BasemapId) => {
 export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, year: number) => {
 	const map = mapState.mapStore;
 	const L = mapState.leafletStore;
+	const requestId = ++mapState.currentLayerRequestId;
 
 	if (id === 'none' || !map || !L || !year) {
 		return;
@@ -223,10 +225,10 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 		// Preserve selection info before clearing
 		const preservedSelection = appState.selectedGeo
 			? {
-					geoId: appState.selectedGeo.geoId,
-					geoName: appState.selectedGeo.geoName,
-					geographicLevel: appState.selectedGeo.geographicLevel
-				}
+				geoId: appState.selectedGeo.geoId,
+				geoName: appState.selectedGeo.geoName,
+				geographicLevel: appState.selectedGeo.geographicLevel
+			}
 			: null;
 
 		if (mapState.currentGeoJsonLayer) {
@@ -254,6 +256,9 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 				throw new Error(`Failed to fetch GeoJSON: ${layerConfig.url}`);
 			}
 			const geoJsonData = await geoJsonResponse.json();
+			if (requestId !== mapState.currentLayerRequestId) {
+				return;
+			}
 
 			mapState.predictionMapCache = predictionMap;
 			mapState.loadedLayerId = id;
