@@ -19,7 +19,7 @@
 
 {#if appState.selectedLayerId !== 'none' && appState.selectedYear && colorScale}
 	<div
-		class="pointer-events-auto absolute right-6 bottom-6 z-[1000] rounded-md bg-white p-3 shadow-lg dark:bg-gray-800"
+		class="pointer-events-auto absolute right-6 bottom-6 z-[20] rounded-md bg-white p-3 shadow-lg dark:bg-gray-800"
 	>
 		<h4 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
 			Flip Probability<br />within 2 years

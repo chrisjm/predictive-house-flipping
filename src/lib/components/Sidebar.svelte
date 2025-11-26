@@ -12,6 +12,7 @@
 	import LocationRisk from './LocationRisk.svelte';
 	import PermitActivity from './PermitActivity.svelte';
 	import ModelEvalPopover from './ModelEvalPopover.svelte';
+	import { Heart } from 'lucide-svelte';
 
 	const formatPercent = format('.1%');
 
@@ -23,9 +24,7 @@
 	};
 </script>
 
-<div
-	class="flex h-screen max-h-screen flex-col bg-blue-50 pb-[150px] dark:bg-gray-800 dark:text-gray-200"
->
+<div class="flex h-full min-h-0 flex-col bg-blue-50 dark:bg-gray-800 dark:text-gray-200">
 	<div class="flex-1 overflow-y-auto p-3">
 		<div class="mb-2 flex items-center justify-between">
 			<h2 class="text-lg font-semibold">Chicago House Flipping Analysis (2006-2022)</h2>
@@ -145,5 +144,14 @@
 				Click a shape on the map to see details
 			</div>
 		{/if}
+	</div>
+	<div
+		class="border-t border-gray-200 px-3 py-2 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400"
+	>
+		<span>Built with <Heart class="fill-red-500 inline-block stroke-gray-500 mb-1" size={16} stroke="none" /> using </span>
+		<a href="http://svelte.dev" target="_blank" class="underline hover:text-blue-500">SvelteKit</a>,
+		<a href="https://layerchart.com/" target="_blank" class="underline hover:text-blue-500">LayerChart</a>,
+		<a href="https://svelte-ux.techniq.dev/" target="_blank" class="underline hover:text-blue-500">Svelte-UX</a>, and
+		<a href="https://d3js.org" target="_blank" class="underline hover:text-blue-500">D3.js</a>
 	</div>
 </div>
