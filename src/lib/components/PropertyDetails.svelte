@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { appState, type GeoPrediction } from '$lib/stores/appStore.svelte';
+	import { type GeoPrediction } from '$lib/stores/appStore.svelte';
 	import Metric from './Metric.svelte';
 	import { format } from 'd3-format';
 	import { fetchTrends } from '$lib/stores/trendStore.svelte';

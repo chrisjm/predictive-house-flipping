@@ -1,6 +1,7 @@
+import { SvelteMap } from 'svelte/reactivity';
 import { appState, type GeoPrediction } from './appStore.svelte';
 
-const trendsCache = new Map<string, Promise<GeoPrediction[]>>();
+const trendsCache = new SvelteMap<string, Promise<GeoPrediction[]>>();
 
 function getKey(geoId: string, propertyType: string) {
 	return `${geoId}::${propertyType}`;
