@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { appState, type GeoPrediction } from '$lib/stores/appStore.svelte';
+	import type { GeoPrediction } from '$lib/stores/appStore.svelte';
+	import { fetchTrends } from '$lib/stores/trendStore.svelte';
 	import LineChart from './LineChart.svelte';
 
 	interface TrendChartsProps {
@@ -14,22 +15,16 @@
 
 	$effect(() => {
 		if (geoId) {
-			fetchTrendData(geoId);
+			loadTrends(geoId);
 		}
 	});
 
-	async function fetchTrendData(geoId: string) {
+	async function loadTrends(id: string) {
 		isLoading = true;
 		error = null;
 
 		try {
-			const response = await fetch(
-				`/api/predictions/trends?geo_id=${geoId}&property_type=${appState.selectedPropertyType}`
-			);
-			if (!response.ok) {
-				throw new Error('Failed to fetch trend data.');
-			}
-			trendData = await response.json();
+			trendData = await fetchTrends(id);
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Unknown error';
 			trendData = [];

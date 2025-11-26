@@ -266,7 +266,11 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 					currentYearRates.push(p.predictedFlipRate);
 				}
 			}
-			mapState.currentMaxRate = Math.max(...currentYearRates);
+			if (currentYearRates.length > 0) {
+				mapState.currentMaxRate = Math.max(...currentYearRates);
+			} else {
+				mapState.currentMaxRate = mapState.currentMaxRate || 0.05;
+			}
 
 			// Remove any existing listener (potential memory leak)
 			map.off('click');
@@ -334,6 +338,13 @@ function updateLayer(year: number) {
 			currentYearRates.push(p.predictedFlipRate);
 		}
 	}
+
+	if (currentYearRates.length === 0) {
+		mapState.currentMaxRate = mapState.currentMaxRate || 0.05;
+		mapState.colorScale = null;
+		return;
+	}
+
 	mapState.currentMaxRate = Math.max(...currentYearRates);
 
 	const maxRate = mapState.currentMaxRate;
