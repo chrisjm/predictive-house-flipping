@@ -1,4 +1,4 @@
-import { appState, type GeoPrediction, type YearMetric } from './appStore.svelte';
+import { appState, type GeoPrediction, type YearMetric, type InsightId } from './appStore.svelte';
 import type { Map as LeafletMap, TileLayer, GeoJSON, Layer, LeafletEvent } from 'leaflet';
 import { SvelteMap } from 'svelte/reactivity';
 import { scaleLinear } from 'd3-scale';
@@ -20,6 +20,7 @@ class MapState {
 	loadedLayerId = $state<GeoJsonLayerId | null>(null);
 	loadedPropertyType = $state<string | null>(null);
 	currentMaxRate = $state<number>(0.05);
+	currentDomain = $state<number[] | null>(null);
 	selectedBasemap = $state<BasemapId>('cartodb_light');
 	colorScale = $state<((value: number) => string) | null>(null);
 	currentLayerRequestId = $state<number>(0);
@@ -49,6 +50,9 @@ const selectedStyle = {
 	fillColor: '#2e8540',
 	fillOpacity: 0.8
 };
+
+const sequentialColorRange = ['#fff1d2', '#fad980', '#ffae00ff'] as const;
+const divergingColorRange = ['#2166ac', '#ffffbf', '#b2182b'] as const;
 
 const GEOJSON_PROPERTY_KEYS = {
 	zips: { id: 'zip', name: 'zip' },
@@ -85,6 +89,163 @@ export const geoJsonLayers = {
 	}
 };
 export type GeoJsonLayerId = keyof typeof geoJsonLayers | 'none';
+
+type InsightFormat = 'percent' | 'currency' | 'count' | 'raw';
+
+type DomainStrategy = 'sequential' | 'divergingZero';
+
+type InsightConfig = {
+	id: InsightId;
+	label: string;
+	format: InsightFormat;
+	domainStrategy: DomainStrategy;
+	availableFor: ('house' | 'condo')[];
+	accessor: (p: GeoPrediction) => number | null;
+};
+
+export const insightsConfig: Record<InsightId, InsightConfig> = {
+	predicted_flip_rate: {
+		id: 'predicted_flip_rate',
+		label: 'Predicted flip rate',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.predictedFlipRate ?? null)
+	},
+	observed_flip_rate: {
+		id: 'observed_flip_rate',
+		label: 'Observed flip rate',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.observedFlipRate ?? null)
+	},
+	flip_opportunity_gap: {
+		id: 'flip_opportunity_gap',
+		label: 'Flip opportunity gap',
+		format: 'percent',
+		domainStrategy: 'divergingZero',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => {
+			if (p.predictedFlipRate === undefined || p.observedFlipRate === undefined) {
+				return null;
+			}
+			return p.predictedFlipRate - p.observedFlipRate;
+		}
+	},
+	predicted_flip_volume: {
+		id: 'predicted_flip_volume',
+		label: 'Predicted flip count',
+		format: 'count',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.predictedFlips ?? null)
+	},
+	median_sale_price: {
+		id: 'median_sale_price',
+		label: 'Median sale price',
+		format: 'currency',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.medianSalePrice ?? null)
+	},
+	price_momentum: {
+		id: 'price_momentum',
+		label: 'Price momentum (HPI 1Q)',
+		format: 'percent',
+		domainStrategy: 'divergingZero',
+		availableFor: ['house'],
+		accessor: (p) => (p.medianHpi1qReturn ?? null)
+	},
+	total_sales: {
+		id: 'total_sales',
+		label: 'Total sales',
+		format: 'count',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.totalSales ?? null)
+	},
+	turnover_speed: {
+		id: 'turnover_speed',
+		label: 'Turnover speed',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => {
+			if (p.avgTimeSinceLastSale === undefined || p.avgTimeSinceLastSale <= 0) {
+				return null;
+			}
+			return 1 / p.avgTimeSinceLastSale;
+		}
+	},
+	reno_intensity: {
+		id: 'reno_intensity',
+		label: 'Renovation intensity',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => {
+			if (!p.totalProperties || p.totalRenoPermits === undefined || p.totalProperties <= 0) {
+				return null;
+			}
+			return p.totalRenoPermits / p.totalProperties;
+		}
+	},
+	new_build_intensity: {
+		id: 'new_build_intensity',
+		label: 'New build intensity',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => {
+			if (!p.totalProperties || p.totalNewBuildPermits === undefined || p.totalProperties <= 0) {
+				return null;
+			}
+			return p.totalNewBuildPermits / p.totalProperties;
+		}
+	},
+	overall_permit_intensity: {
+		id: 'overall_permit_intensity',
+		label: 'Overall permit intensity',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => {
+			if (!p.totalProperties || p.totalProperties <= 0) {
+				return null;
+			}
+			const plumbing = p.totalPlumbingPermits ?? 0;
+			const electrical = p.totalElectricalPermits ?? 0;
+			const reno = p.totalRenoPermits ?? 0;
+			const newBuild = p.totalNewBuildPermits ?? 0;
+			const demo = p.totalDemoPermits ?? 0;
+			const architect = p.totalArchitectPermits ?? 0;
+			const structural = p.totalStructuralPermits ?? 0;
+			const total =
+				plumbing + electrical + reno + newBuild + demo + architect + structural;
+			if (total === 0) {
+				return null;
+			}
+			return total / p.totalProperties;
+		}
+	},
+	flood_risk: {
+		id: 'flood_risk',
+		label: 'Flood risk',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.avgFloodRisk ?? null)
+	},
+	airport_noise: {
+		id: 'airport_noise',
+		label: 'Airport noise',
+		format: 'raw',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => (p.avgAirportNoise ?? null)
+	}
+};
 
 function getGeoKey(level: string, id: string | number | undefined | null): string {
 	const geoId = String(id ?? '').replace(/\s+/g, '_');
@@ -239,10 +400,10 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 		// Preserve selection info before clearing
 		const preservedSelection = appState.selectedGeo
 			? {
-					geoId: appState.selectedGeo.geoId,
-					geoName: appState.selectedGeo.geoName,
-					geographicLevel: appState.selectedGeo.geographicLevel
-				}
+				geoId: appState.selectedGeo.geoId,
+				geoName: appState.selectedGeo.geoName,
+				geographicLevel: appState.selectedGeo.geographicLevel
+			}
 			: null;
 
 		if (mapState.currentGeoJsonLayer) {
@@ -358,27 +519,59 @@ function updateLayer(year: number) {
 		return;
 	}
 
-	const currentYearRates: number[] = [];
+	const insightId = appState.selectedInsightId;
+	const insight = insightsConfig[insightId];
+
+	if (!insight) {
+		mapState.colorScale = null;
+		mapState.currentDomain = null;
+		return;
+	}
+
+	const values: number[] = [];
 	for (const predictions of predictionMap.values()) {
 		const p = predictions.get(year);
-		if (p?.predictedFlipRate !== undefined) {
-			currentYearRates.push(p.predictedFlipRate);
+		if (!p) continue;
+		const v = insight.accessor(p);
+		if (v !== null && !Number.isNaN(v)) {
+			values.push(v);
 		}
 	}
 
-	if (currentYearRates.length === 0) {
-		mapState.currentMaxRate = mapState.currentMaxRate || 0.05;
+	if (values.length === 0) {
+		mapState.currentDomain = null;
 		mapState.colorScale = null;
 		return;
 	}
 
-	mapState.currentMaxRate = Math.max(...currentYearRates);
+	let domain: number[];
 
-	const maxRate = mapState.currentMaxRate;
+	if (insight.domainStrategy === 'divergingZero') {
+		const maxAbs = Math.max(...values.map((v) => Math.abs(v)));
+		if (!maxAbs || !Number.isFinite(maxAbs)) {
+			mapState.currentDomain = null;
+			mapState.colorScale = null;
+			return;
+		}
+		domain = [-maxAbs, 0, maxAbs];
+	} else {
+		const min = Math.min(...values);
+		const max = Math.max(...values);
+		if (min === max) {
+			const epsilon = Math.abs(min) || 1;
+			domain = [min - epsilon * 0.5, min, min + epsilon * 0.5];
+		} else {
+			const mid = (min + max) / 2;
+			domain = [min, mid, max];
+		}
+	}
 
-	const colorScale = scaleLinear<string>()
-		.domain([0, maxRate * 0.5, maxRate])
-		.range(['#fff1d2', '#fad980', '#ffae00ff']);
+	mapState.currentDomain = domain;
+
+	const colorScale =
+		insight.domainStrategy === 'divergingZero'
+			? scaleLinear<string>().domain(domain).range(divergingColorRange)
+			: scaleLinear<string>().domain(domain).range(sequentialColorRange);
 
 	mapState.colorScale = colorScale;
 
@@ -407,8 +600,9 @@ function updateLayer(year: number) {
 			selectedLayer = leafletLayer;
 			predictionForSelection = prediction;
 		} else {
-			const rate = prediction?.predictedFlipRate ?? 0;
-			const color = colorScale(rate);
+			const value = prediction ? insight.accessor(prediction) : null;
+			const color =
+				value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
 
 			leafletLayer.setStyle({
 				...defaultStyle,
@@ -524,8 +718,11 @@ function attachFeatureEvents(
 				e.target.setStyle(selectedStyle);
 			} else {
 				const prediction = mapState.predictionMapCache?.get(fullGeoId)?.get(year!);
-				const rate = prediction?.predictedFlipRate ?? 0;
-				const color = mapState.colorScale ? mapState.colorScale(rate) : '#ccc';
+				const insightId = appState.selectedInsightId;
+				const insight = insightsConfig[insightId];
+				const value = prediction && insight ? insight.accessor(prediction) : null;
+				const color =
+					value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
 				e.target.setStyle({
 					...defaultStyle,
 					fillColor: color
@@ -579,6 +776,7 @@ export const clearGeoJsonLayer = () => {
 	mapState.loadedPropertyType = null;
 	mapState.selectedLayerGeoId = null;
 	mapState.currentMaxRate = 0.05;
+	mapState.currentDomain = null;
 	mapState.colorScale = null;
 };
 

@@ -4,6 +4,7 @@
 	import YearControl from './YearControl.svelte';
 	import GeoLayerControl from './GeoLayerControl.svelte';
 	import PropertyTypeControl from './PropertyTypeControl.svelte';
+	import InsightControl from './InsightControl.svelte';
 	import TrendCharts from './TrendCharts.svelte';
 	import CollapsibleSection from './CollapsibleSection.svelte';
 	import MarketOverview from './MarketOverview.svelte';
@@ -56,6 +57,13 @@
 					Property Type
 				</label>
 				<PropertyTypeControl />
+			</div>
+
+			<div class="col-span-2">
+				<label for="insight_control" class="mb-1 block text-xs text-gray-600 dark:text-gray-400">
+					Insight
+				</label>
+				<InsightControl />
 			</div>
 		</div>
 

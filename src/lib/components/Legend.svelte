@@ -1,28 +1,43 @@
 <script lang="ts">
 	import { appState } from '$lib/stores/appStore.svelte';
-	import { mapState } from '$lib/stores/mapStore.svelte';
+	import { mapState, insightsConfig } from '$lib/stores/mapStore.svelte';
 	import { format } from 'd3-format';
 
 	const formatPercent = format('.0%');
-	const maxProbability = $derived(mapState.currentMaxRate);
+	const formatCurrency = format(',.0f');
+	const formatCount = format(',');
+	const formatRaw = format('.2f');
 
 	const colorScale = $derived(mapState.colorScale);
+	const domain = $derived(mapState.currentDomain);
+	const selectedInsightId = $derived(appState.selectedInsightId);
+	const selectedInsight = $derived(insightsConfig[selectedInsightId]);
 
-	const legendStops = $derived([
-		{ value: 0, label: '0%' },
-		{ value: maxProbability * 0.25, label: formatPercent(maxProbability * 0.25) },
-		{ value: maxProbability * 0.5, label: formatPercent(maxProbability * 0.5) },
-		{ value: maxProbability * 0.75, label: formatPercent(maxProbability * 0.75) },
-		{ value: maxProbability, label: formatPercent(maxProbability) }
-	]);
+	const legendStops = $derived(
+		!domain || domain.length === 0
+			? []
+			: domain.map((value) => {
+					let label: string;
+					if (selectedInsight?.format === 'percent') {
+						label = formatPercent(value);
+					} else if (selectedInsight?.format === 'currency') {
+						label = `$${formatCurrency(value)}`;
+					} else if (selectedInsight?.format === 'count') {
+						label = formatCount(value);
+					} else {
+						label = formatRaw(value);
+					}
+					return { value, label };
+				})
+	);
 </script>
 
-{#if appState.selectedLayerId !== 'none' && appState.selectedYear && colorScale}
+{#if appState.selectedLayerId !== 'none' && appState.selectedYear && colorScale && legendStops.length}
 	<div
 		class="pointer-events-auto absolute right-6 bottom-6 z-[20] rounded-md bg-white p-3 shadow-lg dark:bg-gray-800"
 	>
 		<h4 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
-			Flip Probability<br />within 2 years
+			{selectedInsight ? selectedInsight.label : 'Insight'}
 		</h4>
 		<div class="flex flex-col gap-1">
 			{#each legendStops as stop, i (stop.value)}
