@@ -9,9 +9,9 @@
 	interface StackedBarChartProps {
 		data: GeoPrediction[];
 		title: string;
-		primaryKey: string;
+		primaryKey: keyof GeoPrediction;
 		primaryLabel: string;
-		secondaryKey: string;
+		secondaryKey: keyof GeoPrediction;
 		secondaryLabel: string;
 	}
 
@@ -27,7 +27,16 @@
 	const margin = { top: 10, right: 10, bottom: 30, left: 20 };
 
 	const maxValue = $derived(
-		data.length ? Math.max(...data.map((d: any) => Math.max(d[primaryKey], d[secondaryKey]))) : 0
+		data.length
+			? Math.max(
+					...data.map((d) =>
+						Math.max(
+							(d[primaryKey] as number | undefined) ?? 0,
+							(d[secondaryKey] as number | undefined) ?? 0
+						)
+					)
+				)
+			: 0
 	);
 </script>
 

@@ -45,7 +45,7 @@
 			value={appState.selectedYear}
 			onchange={onYearChange}
 		>
-			{#each years as year}
+			{#each years as year (year)}
 				<option value={year}>{year}</option>
 			{/each}
 		</select>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Control } from 'leaflet';
-	import { onMount, onDestroy, mount, untrack } from 'svelte';
+	import { onMount, onDestroy, mount, unmount, untrack } from 'svelte';
 
 	import { appState } from '$lib/stores/appStore.svelte';
 	import {
@@ -16,7 +16,7 @@
 
 	let mapElement: HTMLDivElement;
 	let leafletControl: Control | null = null;
-	let unmountControl: (() => void) | null = null;
+	let unmountControl: ReturnType<typeof mount> | null = null;
 
 	// onMount runs only on the client (browser), *after* the <div> element has been rendered.
 	// This guarantees 'mapElement' exists before we pass it to Leaflet and add controls.
@@ -41,7 +41,7 @@
 				},
 				onRemove: function () {
 					if (unmountControl) {
-						unmountControl();
+						unmount(unmountControl);
 						unmountControl = null;
 					}
 				}
@@ -50,7 +50,6 @@
 			leafletControl = new CustomControl({ position: 'topright' });
 			leafletControl.addTo(map);
 
-			// TODO: Fix this eventually. Potential memory leak
 			unmountControl = mount(BasemapControl, {
 				target: leafletControl.getContainer() as HTMLElement
 			});

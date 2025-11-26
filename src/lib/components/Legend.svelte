@@ -25,7 +25,7 @@
 			Flip Probability<br />within 2 years
 		</h4>
 		<div class="flex flex-col gap-1">
-			{#each legendStops as stop, i}
+			{#each legendStops as stop, i (stop.value)}
 				<div class="flex items-center gap-2">
 					<div
 						class="h-4 w-6 rounded border border-gray-300 dark:border-gray-600"

@@ -15,7 +15,7 @@
 	value={appState.selectedLayerId}
 	onchange={onLayerChange}
 >
-	{#each Object.entries(geoJsonLayers) as [id, { name }]}
+	{#each Object.entries(geoJsonLayers) as [id, { name }] (id)}
 		<option value={id}>{name}</option>
 	{/each}
 </select>

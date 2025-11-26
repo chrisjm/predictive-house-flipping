@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { appState, type GeoPrediction } from '$lib/stores/appStore.svelte';
 	import LineChart from './LineChart.svelte';
-	import StackedBarChart from './StackedBarChart.svelte';
-	import TrendBarChart from './TrendBarChart.svelte';
 
 	interface TrendChartsProps {
 		geoId: string;

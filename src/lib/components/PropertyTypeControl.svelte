@@ -14,7 +14,7 @@
 	value={appState.selectedPropertyType}
 	onchange={onPropertyTypeChange}
 >
-	{#each Object.entries(propertyTypes) as [id, { name }]}
+	{#each Object.entries(propertyTypes) as [id, { name }] (id)}
 		<option value={id}>{name}</option>
 	{/each}
 </select>

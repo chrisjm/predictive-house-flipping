@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Chart, Svg, Area, Line, Tooltip, Highlight } from 'layerchart';
+	import { Chart, Svg, Area, Tooltip, Highlight } from 'layerchart';
 	import { scaleLinear, scaleTime } from 'd3-scale';
 	import { format } from 'd3-format';
 	import type { GeoPrediction } from '$lib/stores/appStore.svelte';
 
 	interface Props {
 		data: GeoPrediction[];
-		key: string;
+		key: keyof GeoPrediction;
 		formatValue?: (val: number) => string;
 		color?: string;
 	}
@@ -18,7 +18,7 @@
 		color = 'text-yellow-500'
 	}: Props = $props();
 
-	const values = $derived(data.map((d: any) => d[key] ?? 0));
+	const values = $derived(data.map((d) => (d[key] as number | undefined) ?? 0));
 	const minValue = $derived(Math.min(...values));
 	const maxValue = $derived(Math.max(...values));
 	const yDomain = $derived([minValue, maxValue]);

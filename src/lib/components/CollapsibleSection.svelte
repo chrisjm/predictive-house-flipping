@@ -4,7 +4,7 @@
 
 	interface CollapsibleSectionProps {
 		title: string;
-		children: any;
+		children: () => unknown;
 		showYear?: boolean;
 		startOpen?: boolean;
 	}

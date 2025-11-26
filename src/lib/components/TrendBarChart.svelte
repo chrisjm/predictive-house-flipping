@@ -5,20 +5,21 @@
 	import type { GeoPrediction } from '$lib/stores/appStore.svelte';
 
 	const formatComma = format(',');
-	const formatCurrency = format('$,.0f');
 
 	interface TrendBarChart {
 		data: GeoPrediction[];
 		title: string;
 		shortLabel: string;
-		valueKey: string;
+		valueKey: keyof GeoPrediction;
 	}
 
 	let { data, title, shortLabel, valueKey }: TrendBarChart = $props();
 
 	const margin = { top: 10, right: 10, bottom: 30, left: 10 };
 
-	const maxValue = $derived(data.length ? Math.max(...data.map((d: any) => d[valueKey])) : 0);
+	const maxValue = $derived(
+		data.length ? Math.max(...data.map((d) => (d[valueKey] as number | undefined) ?? 0)) : 0
+	);
 </script>
 
 <div class="p-1">

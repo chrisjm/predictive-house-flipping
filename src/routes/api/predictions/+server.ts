@@ -4,6 +4,14 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import { rollup } from 'd3-array';
 
+type MetricRow = {
+	year: number;
+	tp: number;
+	tn: number;
+	fp: number;
+	fn: number;
+};
+
 export const GET: RequestHandler = async ({ url }) => {
 	const level = url.searchParams.get('level');
 	const propertyType = url.searchParams.get('property_type');
@@ -82,13 +90,13 @@ export const GET: RequestHandler = async ({ url }) => {
 			GROUP BY year
 		`);
 
-		const metricResults = metricQuery.all(level);
+		const metricResults = metricQuery.all(level) as MetricRow[];
 
 		db.close();
 
 		const metricsRollup = rollup(
 			metricResults,
-			(v) => {
+			(v: MetricRow[]) => {
 				const row = v[0];
 
 				const tp = row.tp || 0;

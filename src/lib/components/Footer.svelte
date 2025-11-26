@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AtomIcon, FolderKanban, Hammer, Heart, Search, Sun, Wrench } from 'lucide-svelte';
+	import { AtomIcon, FolderKanban, Hammer, Heart, Search, Sun } from 'lucide-svelte';
 	import ConfettiPopup from './ConfettiPopup.svelte';
 </script>
 

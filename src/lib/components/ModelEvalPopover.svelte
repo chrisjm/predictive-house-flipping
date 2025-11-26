@@ -25,7 +25,7 @@
 			type === 'good'
 				? ['oklch(98.2% 0.018 155.826)', 'oklch(62.7% 0.194 149.214)'] // green-50 -> green-600
 				: ['oklch(97.1% 0.013 17.38)', 'oklch(57.7% 0.245 27.325)']; // red-50 -> red-600
-		// @ts-ignore
+		// @ts-expect-error d3 scale typing with color strings
 		return scaleLinear().domain([0, max]).range(range)(value);
 	}
 

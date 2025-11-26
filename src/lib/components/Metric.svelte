@@ -13,7 +13,7 @@
 	}: {
 		data: GeoPrediction[];
 		title: string;
-		description?: any;
+		description?: () => unknown;
 		key: keyof GeoPrediction;
 		formatValue: (val: number) => string;
 		useTrendColors?: boolean;
@@ -22,7 +22,7 @@
 	let currentValue = $derived(appState.selectedGeo ? appState.selectedGeo[key] : 0);
 
 	let maxValue = $derived(
-		data && data.length > 0 ? Math.max(...data.map((d: any) => d[key] || 0)) : 0
+		data && data.length > 0 ? Math.max(...data.map((d) => (d[key] as number | undefined) ?? 0)) : 0
 	);
 
 	let open = $state<boolean>(false);

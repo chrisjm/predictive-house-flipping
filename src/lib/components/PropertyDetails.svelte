@@ -30,11 +30,6 @@
 			isLoading = false;
 		}
 	}
-
-	function getCurrentValue(key: keyof GeoPrediction) {
-		if (!appState.selectedGeo) return 0;
-		return appState.selectedGeo[key] as number;
-	}
 </script>
 
 {#if isLoading}

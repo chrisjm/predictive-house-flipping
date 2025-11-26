@@ -10,7 +10,7 @@
 	value={mapState.selectedBasemap}
 	onchange={(e) => setBasemap(e.currentTarget.value as BasemapId)}
 >
-	{#each Object.entries(basemaps) as [id, { name }]}
+	{#each Object.entries(basemaps) as [id, { name }] (id)}
 		<!-- TODO: Update to use LocalStorage -->
 		<option value={id}>{name}</option>
 	{/each}
