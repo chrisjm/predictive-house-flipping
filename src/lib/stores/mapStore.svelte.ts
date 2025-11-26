@@ -6,6 +6,8 @@ import { format } from 'd3-format';
 
 const formatComma = format(',');
 const formatPercent = format('.1%');
+const predictionCache = new SvelteMap<string, Map<string, Map<number, GeoPrediction>>>();
+const metricsCache = new SvelteMap<string, Record<number, YearMetric>>();
 
 class MapState {
 	mapStore = $state<LeafletMap | null>(null);
@@ -96,6 +98,15 @@ async function getPredictionData(
 	level: GeoPrediction['geographicLevel'],
 	propertyType: string
 ): Promise<Map<string, Map<number, GeoPrediction>>> {
+	const cacheKey = `${level}::${propertyType}`;
+	const cachedPredictionMap = predictionCache.get(cacheKey);
+	const cachedMetrics = metricsCache.get(cacheKey);
+
+	if (cachedPredictionMap && cachedMetrics) {
+		appState.modelMetrics = cachedMetrics;
+		return cachedPredictionMap;
+	}
+
 	const url = `/api/predictions?level=${level}&property_type=${propertyType}`;
 	try {
 		const res = await fetch(url);
@@ -121,6 +132,9 @@ async function getPredictionData(
 			}
 			predictionMap.get(geoKey)!.set(pred.year, pred);
 		}
+
+		predictionCache.set(cacheKey, predictionMap);
+		metricsCache.set(cacheKey, modelMetrics);
 		return predictionMap;
 	} catch (error) {
 		console.error('Error fetching prediction data:', error);
@@ -431,8 +445,12 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 
 	if (geoLevel === 'zip') {
 		geoLabel = 'Zip Code';
-	} else if (geoLevel == 'ward') {
+	} else if (geoLevel === 'ward') {
 		geoLabel = 'Ward';
+	} else if (geoLevel === 'tract') {
+		geoLabel = 'Census Tract';
+	} else if (geoLevel === 'township') {
+		geoLabel = 'Township';
 	}
 
 	return `

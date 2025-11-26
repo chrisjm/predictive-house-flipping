@@ -7,10 +7,21 @@
 
 	let mouseX = $state(0);
 	let mouseY = $state(0);
+	let pendingX = 0;
+	let pendingY = 0;
+	let rafId: number | null = null;
 
 	function handleMouseMove(event: MouseEvent) {
-		mouseX = event.clientX;
-		mouseY = event.clientY;
+		pendingX = event.clientX;
+		pendingY = event.clientY;
+
+		if (rafId === null) {
+			rafId = requestAnimationFrame(() => {
+				mouseX = pendingX;
+				mouseY = pendingY;
+				rafId = null;
+			});
+		}
 	}
 </script>
 
