@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { appState, type GeoPrediction } from '$lib/stores/appStore.svelte';
+	import { type GeoPrediction } from '$lib/stores/appStore.svelte';
 	import Metric from './Metric.svelte';
 	import { format } from 'd3-format';
+	import { fetchTrends } from '$lib/stores/trendStore.svelte';
 
 	let { geoId }: { geoId: string } = $props();
 
@@ -20,10 +21,7 @@
 	async function fetchData(id: string) {
 		isLoading = true;
 		try {
-			const res = await fetch(
-				`/api/predictions/trends?geo_id=${id}&property_type=${appState.selectedPropertyType}`
-			);
-			if (res.ok) data = await res.json();
+			data = await fetchTrends(id);
 		} catch (e) {
 			console.error(e);
 		} finally {
