@@ -48,7 +48,7 @@
 	<div class="font-medium">CSE 6242: Data Analysis & Visualization (Fall 2025) Team 84</div>
 	<div class="mt-0.5">
 		<strong>Credits:</strong>
-		{#each credits as credit, index}
+		{#each credits as credit, index (credit.name)}
 			<ConfettiPopup name={credit.name}>
 				<div
 					class="flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
