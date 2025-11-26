@@ -43,17 +43,18 @@ export const GET: RequestHandler = async ({ url }) => {
 				avg_walkability_score as avgWalkabilityScore,
 				avg_permit_fee as avgPermitFee,
 
-				${propertyType === 'house'
-				? [
-					'avg_building_sqft as avgBuildingSqft',
-					'avg_num_bedrooms as avgNumBedrooms',
-					'avg_num_baths as avgNumBaths',
-					'pct_central_air as pctCentralAir',
-					'pct_garage_attached as pctGarageAttached',
-					'median_hpi_1q_return as medianHpi1qReturn'
-				].join(',') + ','
-				: ''
-			}
+				${
+					propertyType === 'house'
+						? [
+								'avg_building_sqft as avgBuildingSqft',
+								'avg_num_bedrooms as avgNumBedrooms',
+								'avg_num_baths as avgNumBaths',
+								'pct_central_air as pctCentralAir',
+								'pct_garage_attached as pctGarageAttached',
+								'median_hpi_1q_return as medianHpi1qReturn'
+							].join(',') + ','
+						: ''
+				}
 
 				total_plumbing_permits as totalPlumbingPermits,
 				total_electrical_permits as totalElectricalPermits,

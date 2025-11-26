@@ -239,10 +239,10 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 		// Preserve selection info before clearing
 		const preservedSelection = appState.selectedGeo
 			? {
-				geoId: appState.selectedGeo.geoId,
-				geoName: appState.selectedGeo.geoName,
-				geographicLevel: appState.selectedGeo.geographicLevel
-			}
+					geoId: appState.selectedGeo.geoId,
+					geoName: appState.selectedGeo.geoName,
+					geographicLevel: appState.selectedGeo.geographicLevel
+				}
 			: null;
 
 		if (mapState.currentGeoJsonLayer) {
