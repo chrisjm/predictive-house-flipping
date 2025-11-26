@@ -9,11 +9,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
-    color-scheme: light dark;
-  }
+	:root {
+		color-scheme: light dark;
+	}
 
-  body {
-    @apply bg-white text-gray-900 antialiased dark:bg-gray-900 dark:text-gray-50;
-  }
+	body {
+		@apply bg-white text-gray-900 antialiased dark:bg-gray-900 dark:text-gray-50;
+	}
 }
