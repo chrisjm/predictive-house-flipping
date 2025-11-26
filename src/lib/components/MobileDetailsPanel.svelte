@@ -33,16 +33,16 @@
 	}
 </script>
 
-<div class="pointer-events-auto px-3 pb-3">
+<div class="pointer-events-auto px-2">
 	<div
 		class="mx-auto w-full max-w-md overflow-hidden rounded-t-2xl bg-blue-50/95 text-xs shadow-lg backdrop-blur dark:bg-gray-900/95"
 	>
 		<button
 			type="button"
 			class="flex w-full flex-col items-stretch border-b border-blue-100/70 px-3 pt-2 pb-2 dark:border-gray-700"
-			on:click={toggleOpen}
+			onclick={toggleOpen}
 		>
-			<div class="mx-auto mb-2 h-1.5 w-10 rounded-full bg-gray-300/90 dark:bg-gray-600" />
+			<div class="mx-auto mb-2 h-1.5 w-10 rounded-full bg-gray-300/90 dark:bg-gray-600"></div>
 			<div class="flex items-center justify-between gap-2">
 				<div class="flex min-w-0 flex-col text-left">
 					<span
