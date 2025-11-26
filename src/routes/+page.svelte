@@ -34,22 +34,20 @@
 		<Header />
 	</div>
 	<div class="flex-1 overflow-hidden">
-		<div class="hidden h-full md:flex">
-			<div class="relative w-2/3">
+		<div class="flex h-full">
+			<div class="relative w-full md:w-2/3">
 				<Map />
-			</div>
-			<div class="w-1/3">
-				<Sidebar />
-			</div>
-		</div>
-
-		<div class="relative h-full md:hidden">
-			<Map />
-			<div class="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between">
-				<MobileControlsBar />
-				<div class="mt-auto">
-					<MobileDetailsPanel />
+				<div
+					class="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between md:hidden"
+				>
+					<MobileControlsBar />
+					<div class="mt-auto">
+						<MobileDetailsPanel />
+					</div>
 				</div>
+			</div>
+			<div class="hidden w-1/3 md:block">
+				<Sidebar />
 			</div>
 		</div>
 	</div>

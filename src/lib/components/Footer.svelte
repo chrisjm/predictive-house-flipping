@@ -60,12 +60,7 @@
 					<div
 						class="flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
 					>
-						<svelte:component
-							this={credit.icon}
-							class={credit.iconClass}
-							strokeWidth={2}
-							size="24"
-						/>
+						<credit.icon class={credit.iconClass} strokeWidth={2} size="24" />
 						<span>{credit.description}</span>
 					</div>
 				</ConfettiPopup>{#if index < credits.length - 1},{/if}
@@ -77,7 +72,7 @@
 		<button
 			type="button"
 			class="flex w-full items-center justify-between font-medium"
-			on:click={toggleOpen}
+			onclick={toggleOpen}
 		>
 			<span>CSE 6242: Team 84 Credits</span>
 			<span class="text-[0.7rem]">
@@ -97,12 +92,7 @@
 						<div
 							class="mt-1 flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
 						>
-							<svelte:component
-								this={credit.icon}
-								class={credit.iconClass}
-								strokeWidth={2}
-								size="24"
-							/>
+							<credit.icon class={credit.iconClass} strokeWidth={2} size="24" />
 							<span>{credit.description}</span>
 						</div>
 					</ConfettiPopup>{#if index < credits.length - 1},{/if}
