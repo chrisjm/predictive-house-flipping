@@ -79,10 +79,8 @@
 				<div>
 					<label
 						for="year_control"
-						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400">Year</label
 					>
-						Year
-					</label>
 					<YearControl />
 				</div>
 
@@ -97,7 +95,10 @@
 				</div>
 
 				<div class="col-span-2">
-					<label class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400">
+					<label
+						for="insight_control"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+					>
 						Insight
 					</label>
 					<InsightControl />
