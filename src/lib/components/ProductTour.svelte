@@ -2,6 +2,11 @@
 	import { browser } from '$app/environment';
 	import { onDestroy, onMount } from 'svelte';
 	import { appState } from '$lib/stores/appStore.svelte';
+	import {
+		mapState,
+		refreshLayerHighlight,
+		type GeoJsonLayerId
+	} from '$lib/stores/mapStore.svelte';
 	import type { DriveStep } from 'driver.js';
 
 	type DriverFactory = typeof import('driver.js').driver;
@@ -21,6 +26,9 @@
 	let driverFactory: DriverFactory | null = null;
 	let isStarted = $state(false);
 	let lastSelectedGeoId: string | null = null;
+	let isRandomSelecting = $state(false);
+	const TOUR_LAYER: GeoJsonLayerId = 'wards';
+	const SELECT_GEO_STEP_INDEX = 5;
 
 	function getElement(selectors: string[]): Element {
 		for (const selector of selectors) {
@@ -43,6 +51,81 @@
 	function resetTourSeen() {
 		if (!browser) return;
 		localStorage.removeItem(storageKey);
+	}
+
+	function delay(ms: number) {
+		return new Promise((resolve) => setTimeout(resolve, ms));
+	}
+
+	function ensureLayer(layerId: GeoJsonLayerId) {
+		if (appState.selectedLayerId !== layerId) {
+			appState.selectedLayerId = layerId;
+		}
+	}
+
+	async function waitForLayerData(layerId: GeoJsonLayerId, timeout = 6000) {
+		const start = Date.now();
+		while (Date.now() - start < timeout) {
+			if (mapState.loadedLayerId === layerId && mapState.predictionMapCache?.size) {
+				return true;
+			}
+			await delay(150);
+		}
+		return false;
+	}
+
+	function pickRandomPrediction(targetYear: number) {
+		const predictionMap = mapState.predictionMapCache;
+		if (!predictionMap || predictionMap.size === 0) {
+			return null;
+		}
+
+		const entries = Array.from(predictionMap.entries());
+		if (entries.length === 0) return null;
+
+		for (let attempts = 0; attempts < entries.length; attempts++) {
+			const [geoKey, yearlyMap] = entries[Math.floor(Math.random() * entries.length)];
+			if (!yearlyMap || yearlyMap.size === 0) continue;
+			const candidate = yearlyMap.get(targetYear) ?? Array.from(yearlyMap.values())[0];
+			if (candidate) {
+				return { geoKey, prediction: candidate };
+			}
+		}
+		return null;
+	}
+
+	async function highlightRandomGeo() {
+		if (!browser || isRandomSelecting) return false;
+		isRandomSelecting = true;
+		try {
+			ensureLayer(TOUR_LAYER);
+			const ready = await waitForLayerData(TOUR_LAYER);
+			if (!ready) {
+				console.warn('Unable to load layer data for random selection.');
+				return false;
+			}
+
+			const currentYear = appState.selectedYear ?? 0;
+			const result = pickRandomPrediction(currentYear);
+			if (!result) {
+				console.warn('No predictions available to select.');
+				return false;
+			}
+
+			const { geoKey, prediction } = result;
+			const predictionYear = prediction.year ?? currentYear;
+
+			if (predictionYear && appState.selectedYear !== predictionYear) {
+				appState.selectedYear = predictionYear;
+			}
+
+			mapState.selectedLayerGeoId = geoKey;
+			appState.selectedGeo = prediction;
+			refreshLayerHighlight(predictionYear);
+			return true;
+		} finally {
+			isRandomSelecting = false;
+		}
 	}
 
 	function buildSteps(): DriveStep[] {
@@ -161,6 +244,19 @@
 			stageRadius: 6,
 			overlayOpacity: 0.55,
 			steps: buildSteps(),
+			onNextClick: async (_element, _step, { driver }) => {
+				const activeIndex = driver.getActiveIndex();
+				if (activeIndex === SELECT_GEO_STEP_INDEX) {
+					if (!appState.selectedGeo) {
+						const success = await highlightRandomGeo();
+						if (!success) {
+							console.warn('Unable to auto-select a geography for the tour.');
+							return;
+						}
+					}
+				}
+				driver.moveNext();
+			},
 			onDestroyed: () => {
 				isStarted = false;
 				markTourSeen();

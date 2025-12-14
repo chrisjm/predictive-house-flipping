@@ -342,6 +342,14 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 	}
 };
 
+export function refreshLayerHighlight(year?: number) {
+	const targetYear = year ?? appState.selectedYear ?? 0;
+	if (!targetYear) {
+		return;
+	}
+	updateLayer(targetYear);
+}
+
 function updateLayer(year: number) {
 	const layer = mapState.currentGeoJsonLayer;
 	const predictionMap = mapState.predictionMapCache;
