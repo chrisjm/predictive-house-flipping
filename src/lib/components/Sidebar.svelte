@@ -127,7 +127,7 @@
 				<div data-tour="section-observed-vs-predicted">
 					<CollapsibleSection
 						title="Observed vs. Predicted"
-						startOpen={false}
+						startOpen={true}
 						showYear={false}
 						dataTour="section-observed-vs-predicted"
 					>
@@ -138,7 +138,7 @@
 				<div data-tour="section-market-overview">
 					<CollapsibleSection
 						title="Market Overview"
-						startOpen={false}
+						startOpen={true}
 						dataTour="section-market-overview"
 					>
 						<MarketOverview geoId={appState.selectedGeo.geoId} />
@@ -148,7 +148,7 @@
 				<div data-tour="section-property-details">
 					<CollapsibleSection
 						title="Property Details"
-						startOpen={false}
+						startOpen={true}
 						dataTour="section-property-details"
 					>
 						<PropertyDetails geoId={appState.selectedGeo.geoId} />
@@ -158,7 +158,7 @@
 				<div data-tour="section-location-risk">
 					<CollapsibleSection
 						title="Location & Risk"
-						startOpen={false}
+						startOpen={true}
 						dataTour="section-location-risk"
 					>
 						<LocationRisk geoId={appState.selectedGeo.geoId} />
@@ -168,7 +168,7 @@
 				<div data-tour="section-permit-activity">
 					<CollapsibleSection
 						title="Permit Activity"
-						startOpen={false}
+						startOpen={true}
 						dataTour="section-permit-activity"
 					>
 						<PermitActivity geoId={appState.selectedGeo.geoId} />
