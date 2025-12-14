@@ -51,6 +51,7 @@
 		"better-sqlite3": "^12.4.1",
 		"d3-format": "^3.1.0",
 		"d3-scale": "^4.0.2",
+		"driver.js": "^1.4.0",
 		"layerchart": "^1.0.12",
 		"leaflet": "^1.9.4",
 		"lucide-svelte": "^0.554.0",
