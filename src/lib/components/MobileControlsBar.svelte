@@ -30,14 +30,14 @@
 	};
 </script>
 
-<div class="pointer-events-none flex flex-col gap-2 p-3">
+<div class="pointer-events-none flex flex-col gap-2 p-3" data-tour="mobile-controls">
 	<div
 		class="pointer-events-auto flex items-center justify-between rounded-full bg-white/90 px-3 py-2 text-xs shadow-sm backdrop-blur dark:bg-gray-800/90"
 	>
 		<button
 			type="button"
 			class="flex items-center gap-1 font-medium text-gray-800 dark:text-gray-100"
-			on:click={toggleOpen}
+			onclick={toggleOpen}
 		>
 			<SlidersHorizontal class="h-4 w-4" />
 			<span>Filters</span>
@@ -62,19 +62,30 @@
 		>
 			<div class="grid grid-cols-2 gap-3">
 				<div class="col-span-2">
-					<label class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400">
+					<label
+						for="geo_layer_control"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+					>
 						Geo Boundary
 					</label>
 					<GeoLayerControl />
 				</div>
 
 				<div>
-					<label class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400">Year</label>
+					<label
+						for="year_control"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+					>
+						Year
+					</label>
 					<YearControl />
 				</div>
 
 				<div>
-					<label class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400">
+					<label
+						for="property_type_control"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+					>
 						Property Type
 					</label>
 					<PropertyTypeControl />

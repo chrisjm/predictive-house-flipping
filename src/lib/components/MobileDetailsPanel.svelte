@@ -33,7 +33,7 @@
 	}
 </script>
 
-<div class="pointer-events-auto px-2">
+<div class="pointer-events-auto px-2" data-tour="mobile-details">
 	<div
 		class="mx-auto w-full max-w-md overflow-hidden rounded-t-2xl bg-blue-50/95 text-xs shadow-lg backdrop-blur dark:bg-gray-900/95"
 	>

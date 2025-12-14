@@ -24,7 +24,10 @@
 	};
 </script>
 
-<div class="flex h-full min-h-0 flex-col bg-blue-50 dark:bg-gray-800 dark:text-gray-200">
+<div
+	class="flex h-full min-h-0 flex-col bg-blue-50 dark:bg-gray-800 dark:text-gray-200"
+	data-tour="sidebar"
+>
 	<div class="flex-1 overflow-y-auto p-3">
 		<div class="mb-2 flex items-center justify-between">
 			<h2 class="text-lg font-semibold">Chicago House Flipping Analysis (2006-2022)</h2>
@@ -33,7 +36,7 @@
 
 		<hr class="my-2" />
 
-		<div class="mb-2 grid grid-cols-2 gap-3">
+		<div class="mb-2 grid grid-cols-2 gap-3" data-tour="sidebar-controls">
 			<div>
 				<label for="geo_layer_control" class="mb-1 block text-xs text-gray-600 dark:text-gray-400">
 					Geo Boundary
@@ -62,7 +65,7 @@
 		<hr class="my-2 border-gray-300" />
 
 		{#if appState.selectedGeo}
-			<div class="mb-3 space-y-4">
+			<div class="mb-3 space-y-4" data-tour="sidebar-selected-geo">
 				<div>
 					<h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">
 						{levelLabels[appState.selectedGeo.geographicLevel] ?? 'ID'}:
