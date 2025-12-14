@@ -37,8 +37,11 @@
 </script>
 
 <div class="inline-block">
-	<Popover placement="bottom-end" offset={4} bind:open>
-		<div class="w-[340px] rounded border bg-white p-4 text-sm text-gray-800 shadow-xl">
+	<Popover placement="top" autoPlacement offset={8} bind:open>
+		<div
+			class="w-[340px] rounded border bg-white p-4 text-sm text-gray-800 shadow-xl"
+			data-tour="model-accuracy-popover"
+		>
 			<div class="mb-4 border-b pb-2">
 				<h3 class="text-base font-bold text-gray-900">Model Accuracy ({year})</h3>
 				<p class="text-xs text-gray-500">City-wide performance</p>
@@ -133,6 +136,7 @@
 	<button
 		onclick={() => (open = !open)}
 		class="text-gray-400 transition-colors hover:text-blue-600"
+		data-tour="model-accuracy-trigger"
 		title="View Model Performance"
 	>
 		<Info size={16} />

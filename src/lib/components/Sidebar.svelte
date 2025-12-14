@@ -82,10 +82,12 @@
 								>
 									Predictions ({appState.selectedYear})
 								</h4>
-								<ModelEvalPopover
-									metrics={appState.modelMetrics?.[appState.selectedYear]}
-									year={appState.selectedYear}
-								/>
+								<div data-tour="model-accuracy">
+									<ModelEvalPopover
+										metrics={appState.modelMetrics?.[appState.selectedYear]}
+										year={appState.selectedYear}
+									/>
+								</div>
 							</div>
 							<div class="grid grid-cols-2 gap-3">
 								<div class="col-span-2 rounded bg-red-100 p-2 dark:bg-red-900/30">
@@ -122,25 +124,56 @@
 					</div>
 				</div>
 
-				<CollapsibleSection title="Observed vs. Predicted" startOpen={false} showYear={false}>
-					<TrendCharts geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-observed-vs-predicted">
+					<CollapsibleSection
+						title="Observed vs. Predicted"
+						startOpen={false}
+						showYear={false}
+						dataTour="section-observed-vs-predicted"
+					>
+						<TrendCharts geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Market Overview" startOpen={false}>
-					<MarketOverview geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-market-overview">
+					<CollapsibleSection
+						title="Market Overview"
+						startOpen={false}
+						dataTour="section-market-overview"
+					>
+						<MarketOverview geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Property Details" startOpen={false}>
-					<PropertyDetails geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-property-details">
+					<CollapsibleSection
+						title="Property Details"
+						startOpen={false}
+						dataTour="section-property-details"
+					>
+						<PropertyDetails geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Location & Risk" startOpen={false}>
-					<LocationRisk geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-location-risk">
+					<CollapsibleSection
+						title="Location & Risk"
+						startOpen={false}
+						dataTour="section-location-risk"
+					>
+						<LocationRisk geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Permit Activity" startOpen={false}>
-					<PermitActivity geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-permit-activity">
+					<CollapsibleSection
+						title="Permit Activity"
+						startOpen={false}
+						dataTour="section-permit-activity"
+					>
+						<PermitActivity geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 			</div>
 		{:else}
 			<div class="py-4 text-center text-xs text-gray-500 italic dark:text-gray-400">
@@ -150,6 +183,7 @@
 	</div>
 	<div
 		class="border-t border-gray-200 px-3 py-2 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400"
+		data-tour="tour-outro"
 	>
 		<span
 			>Built with <Heart

@@ -30,10 +30,22 @@
 	const TOUR_LAYER: GeoJsonLayerId = 'wards';
 	const SELECT_GEO_STEP_INDEX = 5;
 
+	function isVisibleElement(el: Element) {
+		if (!(el instanceof HTMLElement)) return true;
+		const style = window.getComputedStyle(el);
+		if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+			return false;
+		}
+		const rect = el.getBoundingClientRect();
+		return rect.width > 0 && rect.height > 0;
+	}
+
 	function getElement(selectors: string[]): Element {
 		for (const selector of selectors) {
-			const el = document.querySelector(selector);
-			if (el) return el;
+			const els = document.querySelectorAll(selector);
+			for (const el of els) {
+				if (isVisibleElement(el)) return el;
+			}
 		}
 		return document.body;
 	}
@@ -222,6 +234,149 @@
 					side: 'left',
 					align: 'start',
 					doneBtnText: 'Done'
+				}
+			},
+			{
+				element: () =>
+					getElement([
+						'[data-tour="section-observed-vs-predicted-content"]',
+						'[data-tour="section-observed-vs-predicted"]',
+						'[data-tour="sidebar-selected-geo"]'
+					]),
+				popover: {
+					title: 'Observed vs. Predicted',
+					description:
+						'Open this section to see the prediction graph for the selected region and how observed outcomes compare over time.',
+					side: 'left',
+					align: 'start'
+				},
+				onHighlighted: async () => {
+					const toggle = (document.querySelector(
+						'[data-tour="section-observed-vs-predicted-toggle"]'
+					) ??
+						document.querySelector(
+							'[data-tour="section-observed-vs-predicted"] button[role="switch"]'
+						)) as HTMLButtonElement | null;
+					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
+						toggle.click();
+						await delay(300);
+						driverObj?.refresh();
+					}
+				}
+			},
+			{
+				element: () =>
+					getElement([
+						'[data-tour="section-market-overview-content"]',
+						'[data-tour="section-market-overview"]',
+						'[data-tour="sidebar-selected-geo"]'
+					]),
+				popover: {
+					title: 'Market overview',
+					description:
+						'Explore context about the local market for the selected region—helpful for understanding why predicted flip rates may change.',
+					side: 'left',
+					align: 'start'
+				},
+				onHighlighted: async () => {
+					const toggle = (document.querySelector('[data-tour="section-market-overview-toggle"]') ??
+						document.querySelector(
+							'[data-tour="section-market-overview"] button[role="switch"]'
+						)) as HTMLButtonElement | null;
+					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
+						toggle.click();
+						await delay(300);
+						driverObj?.refresh();
+					}
+				}
+			},
+			{
+				element: () =>
+					getElement([
+						'[data-tour="section-property-details-content"]',
+						'[data-tour="section-property-details"]',
+						'[data-tour="sidebar-selected-geo"]'
+					]),
+				popover: {
+					title: 'Property details',
+					description:
+						'Dig into property-level signals for this region. These details help interpret what may be driving flips.',
+					side: 'left',
+					align: 'start'
+				},
+				onHighlighted: async () => {
+					const toggle = (document.querySelector('[data-tour="section-property-details-toggle"]') ??
+						document.querySelector(
+							'[data-tour="section-property-details"] button[role="switch"]'
+						)) as HTMLButtonElement | null;
+					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
+						toggle.click();
+						await delay(300);
+						driverObj?.refresh();
+					}
+				}
+			},
+			{
+				element: () =>
+					getElement([
+						'[data-tour="section-location-risk-content"]',
+						'[data-tour="section-location-risk"]',
+						'[data-tour="sidebar-selected-geo"]'
+					]),
+				popover: {
+					title: 'Location & risk',
+					description:
+						'See neighborhood context and risk-related signals. This is great for triaging which areas are worth deeper investigation.',
+					side: 'left',
+					align: 'start'
+				},
+				onHighlighted: async () => {
+					const toggle = (document.querySelector('[data-tour="section-location-risk-toggle"]') ??
+						document.querySelector(
+							'[data-tour="section-location-risk"] button[role="switch"]'
+						)) as HTMLButtonElement | null;
+					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
+						toggle.click();
+						await delay(300);
+						driverObj?.refresh();
+					}
+				}
+			},
+			{
+				element: () =>
+					getElement([
+						'[data-tour="section-permit-activity-content"]',
+						'[data-tour="section-permit-activity"]',
+						'[data-tour="sidebar-selected-geo"]'
+					]),
+				popover: {
+					title: 'Permit activity',
+					description:
+						'Permits can be an early signal of renovation activity. Use this section to see local permitting patterns.',
+					side: 'left',
+					align: 'start'
+				},
+				onHighlighted: async () => {
+					const toggle = (document.querySelector('[data-tour="section-permit-activity-toggle"]') ??
+						document.querySelector(
+							'[data-tour="section-permit-activity"] button[role="switch"]'
+						)) as HTMLButtonElement | null;
+					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
+						toggle.click();
+						await delay(300);
+						driverObj?.refresh();
+					}
+				}
+			},
+			{
+				element: () => getElement(['[data-tour="tour-outro"]', '[data-tour="sidebar"]']),
+				popover: {
+					title: 'Thanks for taking the tour',
+					description:
+						'You made it to the end—thank you! Feel free to explore different boundaries, years, and property types. We’d love your feedback on what’s most useful (and what to improve).',
+					side: 'top',
+					align: 'center',
+					doneBtnText: 'Explore'
 				}
 			}
 		];
