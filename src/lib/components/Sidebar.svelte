@@ -12,7 +12,6 @@
 	import LocationRisk from './LocationRisk.svelte';
 	import PermitActivity from './PermitActivity.svelte';
 	import ModelEvalPopover from './ModelEvalPopover.svelte';
-	import { Heart } from 'lucide-svelte';
 
 	const formatPercent = format('.1%');
 
