@@ -40,6 +40,14 @@
 		return rect.width > 0 && rect.height > 0;
 	}
 
+	function queryVisible(selector: string) {
+		const els = document.querySelectorAll(selector);
+		for (const el of els) {
+			if (isVisibleElement(el)) return el;
+		}
+		return null;
+	}
+
 	function getElement(selectors: string[]): Element {
 		for (const selector of selectors) {
 			const els = document.querySelectorAll(selector);
@@ -251,10 +259,8 @@
 					align: 'start'
 				},
 				onHighlighted: async () => {
-					const toggle = (document.querySelector(
-						'[data-tour="section-observed-vs-predicted-toggle"]'
-					) ??
-						document.querySelector(
+					const toggle = (queryVisible('[data-tour="section-observed-vs-predicted-toggle"]') ??
+						queryVisible(
 							'[data-tour="section-observed-vs-predicted"] button[role="switch"]'
 						)) as HTMLButtonElement | null;
 					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
@@ -279,8 +285,8 @@
 					align: 'start'
 				},
 				onHighlighted: async () => {
-					const toggle = (document.querySelector('[data-tour="section-market-overview-toggle"]') ??
-						document.querySelector(
+					const toggle = (queryVisible('[data-tour="section-market-overview-toggle"]') ??
+						queryVisible(
 							'[data-tour="section-market-overview"] button[role="switch"]'
 						)) as HTMLButtonElement | null;
 					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
@@ -305,8 +311,8 @@
 					align: 'start'
 				},
 				onHighlighted: async () => {
-					const toggle = (document.querySelector('[data-tour="section-property-details-toggle"]') ??
-						document.querySelector(
+					const toggle = (queryVisible('[data-tour="section-property-details-toggle"]') ??
+						queryVisible(
 							'[data-tour="section-property-details"] button[role="switch"]'
 						)) as HTMLButtonElement | null;
 					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
@@ -331,8 +337,8 @@
 					align: 'start'
 				},
 				onHighlighted: async () => {
-					const toggle = (document.querySelector('[data-tour="section-location-risk-toggle"]') ??
-						document.querySelector(
+					const toggle = (queryVisible('[data-tour="section-location-risk-toggle"]') ??
+						queryVisible(
 							'[data-tour="section-location-risk"] button[role="switch"]'
 						)) as HTMLButtonElement | null;
 					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
@@ -357,8 +363,8 @@
 					align: 'start'
 				},
 				onHighlighted: async () => {
-					const toggle = (document.querySelector('[data-tour="section-permit-activity-toggle"]') ??
-						document.querySelector(
+					const toggle = (queryVisible('[data-tour="section-permit-activity-toggle"]') ??
+						queryVisible(
 							'[data-tour="section-permit-activity"] button[role="switch"]'
 						)) as HTMLButtonElement | null;
 					if (toggle && toggle.getAttribute('aria-checked') !== 'true') {
