@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { appState } from '$lib/stores/appStore.svelte';
 	import { slide } from 'svelte/transition';
+	import type { Snippet } from 'svelte';
 
 	interface CollapsibleSectionProps {
 		title: string;
-		children: () => unknown;
+		children: Snippet;
 		showYear?: boolean;
 		startOpen?: boolean;
 	}
