@@ -5,7 +5,6 @@
 	import GeoLayerControl from './GeoLayerControl.svelte';
 	import PropertyTypeControl from './PropertyTypeControl.svelte';
 	import TrendCharts from './TrendCharts.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
 	import CollapsibleSection from './CollapsibleSection.svelte';
 	import MarketOverview from './MarketOverview.svelte';
 	import PropertyDetails from './PropertyDetails.svelte';
@@ -30,7 +29,6 @@
 	<div class="flex-1 overflow-y-auto p-3">
 		<div class="mb-2 flex items-center justify-between">
 			<h2 class="text-lg font-semibold">Chicago House Flipping Analysis (2006-2022)</h2>
-			<ThemeToggle />
 		</div>
 
 		<hr class="my-2" />

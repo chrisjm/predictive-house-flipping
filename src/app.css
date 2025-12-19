@@ -5,9 +5,6 @@
 @source '../node_modules/svelte-ux/dist';
 @source '../node_modules/layerchart/dist';
 
-/* https://tailwindcss.com/docs/dark-mode#toggling-dark-mode-manually */
-@custom-variant dark (&:where(.dark, .dark *));
-
 @layer base {
 	:root {
 		color-scheme: light dark;

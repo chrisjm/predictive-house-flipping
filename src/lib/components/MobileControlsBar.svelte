@@ -3,7 +3,6 @@
 	import GeoLayerControl from './GeoLayerControl.svelte';
 	import YearControl from './YearControl.svelte';
 	import PropertyTypeControl from './PropertyTypeControl.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
 	import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-svelte';
 
 	let isOpen = $state(false);
@@ -52,7 +51,6 @@
 			<span>{layerLabels[appState.selectedLayerId] ?? appState.selectedLayerId}</span>
 			<span>• {appState.selectedYear}</span>
 			<span>• {getPropertyTypeLabel(appState.selectedPropertyType)}</span>
-			<ThemeToggle />
 		</div>
 	</div>
 
