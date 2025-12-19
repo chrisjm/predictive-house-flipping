@@ -549,6 +549,7 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 	const totalProps = prediction?.totalProperties ?? 0;
 	const totalSales = prediction?.totalSales ?? 0;
 	const medianSale = prediction?.medianSalePrice ?? 0;
+	const year = prediction?.year;
 	const geoLevel = prediction.geographicLevel;
 	let geoLabel = '';
 
@@ -565,7 +566,7 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 	return `
 		<div class="min-w-[160px] overflow-hidden opacity-100">
 			<div class="bg-gray-50 p-2 border-b border-gray-300 flex justify-between items-center text-gray-900 text-base">
-				<span class="">${geoLabel}</span>
+				<span class="">${geoLabel}${year ? ` (${year})` : ''}</span>
 				<span class="font-bold">${geoName}</span>
 			</div>
 			<div class="p-2">
