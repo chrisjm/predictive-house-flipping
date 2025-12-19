@@ -1,24 +1,24 @@
 import { browser } from '$app/environment';
 
-export const LOCAL_STORAGE_THEME_ID = 'nudibranch-theme';
+export type Theme = 'light' | 'dark';
 
-function getInitialTheme() {
+function getSystemTheme(): Theme {
 	// Handle when testing / server
 	if (!browser) {
 		return 'light';
 	}
 
-	const storedTheme = localStorage.getItem(LOCAL_STORAGE_THEME_ID);
-	if (storedTheme) {
-		return storedTheme as 'light' | 'dark';
-	}
-
 	return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-// State variable we use around the app
-export const theme = $state({ value: getInitialTheme() });
+// System theme only (no manual toggle, no localStorage)
+export const theme = $state<{ value: Theme }>({ value: getSystemTheme() });
 
-export function toggleTheme() {
-	theme.value = theme.value === 'light' ? 'dark' : 'light';
+if (browser) {
+	const media = window.matchMedia('(prefers-color-scheme: dark)');
+	const update = () => {
+		theme.value = media.matches ? 'dark' : 'light';
+	};
+
+	media.addEventListener('change', update);
 }
