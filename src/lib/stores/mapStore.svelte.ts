@@ -110,28 +110,7 @@ export const insightsConfig: Record<InsightId, InsightConfig> = {
 		format: 'percent',
 		domainStrategy: 'sequential',
 		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.predictedFlipRate ?? null)
-	},
-	observed_flip_rate: {
-		id: 'observed_flip_rate',
-		label: 'Observed flip rate',
-		format: 'percent',
-		domainStrategy: 'sequential',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.observedFlipRate ?? null)
-	},
-	flip_opportunity_gap: {
-		id: 'flip_opportunity_gap',
-		label: 'Flip opportunity gap',
-		format: 'percent',
-		domainStrategy: 'divergingZero',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => {
-			if (p.predictedFlipRate === undefined || p.observedFlipRate === undefined) {
-				return null;
-			}
-			return p.predictedFlipRate - p.observedFlipRate;
-		}
+		accessor: (p) => p.predictedFlipRate ?? null
 	},
 	predicted_flip_volume: {
 		id: 'predicted_flip_volume',
@@ -139,23 +118,23 @@ export const insightsConfig: Record<InsightId, InsightConfig> = {
 		format: 'count',
 		domainStrategy: 'sequential',
 		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.predictedFlips ?? null)
+		accessor: (p) => p.predictedFlips ?? null
 	},
-	median_sale_price: {
-		id: 'median_sale_price',
-		label: 'Median sale price',
-		format: 'currency',
+	observed_flip_rate: {
+		id: 'observed_flip_rate',
+		label: 'Observed flip rate',
+		format: 'percent',
 		domainStrategy: 'sequential',
 		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.medianSalePrice ?? null)
+		accessor: (p) => p.observedFlipRate ?? null
 	},
-	price_momentum: {
-		id: 'price_momentum',
-		label: 'Price momentum (HPI 1Q)',
-		format: 'percent',
-		domainStrategy: 'divergingZero',
-		availableFor: ['house'],
-		accessor: (p) => (p.medianHpi1qReturn ?? null)
+	observed_flip_volume: {
+		id: 'observed_flip_volume',
+		label: 'Observed flip count',
+		format: 'count',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.observedFlips ?? null
 	},
 	total_sales: {
 		id: 'total_sales',
@@ -163,87 +142,15 @@ export const insightsConfig: Record<InsightId, InsightConfig> = {
 		format: 'count',
 		domainStrategy: 'sequential',
 		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.totalSales ?? null)
+		accessor: (p) => p.totalSales ?? null
 	},
-	turnover_speed: {
-		id: 'turnover_speed',
-		label: 'Turnover speed',
-		format: 'percent',
+	median_sale_price: {
+		id: 'median_sale_price',
+		label: 'Median sale price',
+		format: 'currency',
 		domainStrategy: 'sequential',
 		availableFor: ['house', 'condo'],
-		accessor: (p) => {
-			if (p.avgTimeSinceLastSale === undefined || p.avgTimeSinceLastSale <= 0) {
-				return null;
-			}
-			return 1 / p.avgTimeSinceLastSale;
-		}
-	},
-	reno_intensity: {
-		id: 'reno_intensity',
-		label: 'Renovation intensity',
-		format: 'percent',
-		domainStrategy: 'sequential',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => {
-			if (!p.totalProperties || p.totalRenoPermits === undefined || p.totalProperties <= 0) {
-				return null;
-			}
-			return p.totalRenoPermits / p.totalProperties;
-		}
-	},
-	new_build_intensity: {
-		id: 'new_build_intensity',
-		label: 'New build intensity',
-		format: 'percent',
-		domainStrategy: 'sequential',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => {
-			if (!p.totalProperties || p.totalNewBuildPermits === undefined || p.totalProperties <= 0) {
-				return null;
-			}
-			return p.totalNewBuildPermits / p.totalProperties;
-		}
-	},
-	overall_permit_intensity: {
-		id: 'overall_permit_intensity',
-		label: 'Overall permit intensity',
-		format: 'percent',
-		domainStrategy: 'sequential',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => {
-			if (!p.totalProperties || p.totalProperties <= 0) {
-				return null;
-			}
-			const plumbing = p.totalPlumbingPermits ?? 0;
-			const electrical = p.totalElectricalPermits ?? 0;
-			const reno = p.totalRenoPermits ?? 0;
-			const newBuild = p.totalNewBuildPermits ?? 0;
-			const demo = p.totalDemoPermits ?? 0;
-			const architect = p.totalArchitectPermits ?? 0;
-			const structural = p.totalStructuralPermits ?? 0;
-			const total =
-				plumbing + electrical + reno + newBuild + demo + architect + structural;
-			if (total === 0) {
-				return null;
-			}
-			return total / p.totalProperties;
-		}
-	},
-	flood_risk: {
-		id: 'flood_risk',
-		label: 'Flood risk',
-		format: 'percent',
-		domainStrategy: 'sequential',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.avgFloodRisk ?? null)
-	},
-	airport_noise: {
-		id: 'airport_noise',
-		label: 'Airport noise',
-		format: 'raw',
-		domainStrategy: 'sequential',
-		availableFor: ['house', 'condo'],
-		accessor: (p) => (p.avgAirportNoise ?? null)
+		accessor: (p) => p.medianSalePrice ?? null
 	}
 };
 
@@ -400,10 +307,10 @@ export const setGeoJsonLayer = async (id: GeoJsonLayerId, propertyType: string, 
 		// Preserve selection info before clearing
 		const preservedSelection = appState.selectedGeo
 			? {
-				geoId: appState.selectedGeo.geoId,
-				geoName: appState.selectedGeo.geoName,
-				geographicLevel: appState.selectedGeo.geographicLevel
-			}
+					geoId: appState.selectedGeo.geoId,
+					geoName: appState.selectedGeo.geoName,
+					geographicLevel: appState.selectedGeo.geographicLevel
+				}
 			: null;
 
 		if (mapState.currentGeoJsonLayer) {
@@ -601,8 +508,7 @@ function updateLayer(year: number) {
 			predictionForSelection = prediction;
 		} else {
 			const value = prediction ? insight.accessor(prediction) : null;
-			const color =
-				value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
+			const color = value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
 
 			leafletLayer.setStyle({
 				...defaultStyle,
@@ -641,6 +547,7 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 	const predRate = prediction?.predictedFlipRate ?? 0;
 	const observedRate = prediction?.observedFlipRate ?? 0;
 	const totalProps = prediction?.totalProperties ?? 0;
+	const totalSales = prediction?.totalSales ?? 0;
 	const medianSale = prediction?.medianSalePrice ?? 0;
 	const geoLevel = prediction.geographicLevel;
 	let geoLabel = '';
@@ -679,6 +586,10 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 				<div class="flex justify-between items-center text-gray-600">
 					<span class="text-gray-400 mr-1">Median Sale:</span>
 					<span>$${formatComma(medianSale)}</span>
+				</div>
+				<div class="flex justify-between items-center text-gray-600">
+					<span class="text-gray-400 mr-1">Total Sales:</span>
+					<span>${formatComma(totalSales)}</span>
 				</div>
 				<div class="flex justify-between items-center text-gray-600">
 					<span class="text-gray-400 mr-1">Total Props:</span>
@@ -721,8 +632,7 @@ function attachFeatureEvents(
 				const insightId = appState.selectedInsightId;
 				const insight = insightsConfig[insightId];
 				const value = prediction && insight ? insight.accessor(prediction) : null;
-				const color =
-					value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
+				const color = value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
 				e.target.setStyle({
 					...defaultStyle,
 					fillColor: color

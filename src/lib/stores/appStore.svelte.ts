@@ -15,18 +15,11 @@ export const propertyTypes = {
 
 export type InsightId =
 	| 'predicted_flip_rate'
-	| 'observed_flip_rate'
-	| 'flip_opportunity_gap'
 	| 'predicted_flip_volume'
-	| 'median_sale_price'
-	| 'price_momentum'
+	| 'observed_flip_rate'
+	| 'observed_flip_volume'
 	| 'total_sales'
-	| 'turnover_speed'
-	| 'reno_intensity'
-	| 'new_build_intensity'
-	| 'overall_permit_intensity'
-	| 'flood_risk'
-	| 'airport_noise';
+	| 'median_sale_price';
 
 export interface ConfusionMatrix {
 	tp: number;
