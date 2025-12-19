@@ -31,9 +31,12 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<span class="{relative ? 'relative' : ''} z-[50]">
+
+<span class="{relative ? 'relative' : ''} z-[90]">
 	<Popover placement="top" offset={2} bind:open>
-		{@render children?.()}
+		<div class="relative z-[100]">
+			{@render children?.()}
+		</div>
 	</Popover>
 	<span
 		onclick={handleClick}
@@ -43,7 +46,7 @@
 	</span>
 
 	{#if active}
-		<div class="absolute top-[50%] left-[50%]">
+		<div class="absolute top-[50%] left-[50%] z-[100]">
 			<Confetti cone amount={100} />
 		</div>
 	{/if}

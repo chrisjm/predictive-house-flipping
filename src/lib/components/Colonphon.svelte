@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { Heart } from 'lucide-svelte';
+
+	let { showBorder = true, children } = $props<{
+		showBorder?: boolean;
+		children?: any;
+	}>();
 </script>
 
 <div
-	class="border-t border-gray-200 px-3 py-2 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400"
+	class="{showBorder
+		? 'border-t border-gray-200 dark:border-gray-700'
+		: ''} px-3 py-2 text-center text-xs text-gray-500 dark:text-gray-400"
 	data-tour="tour-outro"
 >
 	<span
@@ -21,4 +28,5 @@
 		>Svelte-UX</a
 	>, and
 	<a href="https://d3js.org" target="_blank" class="underline hover:text-blue-500">D3.js</a>
+	{@render children?.()}
 </div>

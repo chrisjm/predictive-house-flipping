@@ -10,7 +10,7 @@
 
 {#if appState.tooltipGeo}
 	<div
-		class="pointer-events-none fixed z-[1000] transform rounded-md bg-white p-3 text-sm shadow-lg transition-opacity dark:bg-gray-800 dark:text-gray-200"
+		class="pointer-events-none fixed z-[100] transform rounded-md bg-white p-3 text-sm shadow-lg transition-opacity dark:bg-gray-800 dark:text-gray-200"
 		style="left: {mouseX + 15}px; top: {mouseY + 15}px;"
 	>
 		<h4 class="mb-1 font-bold text-gray-900 dark:text-white">{appState.tooltipGeo.geoName}</h4>
