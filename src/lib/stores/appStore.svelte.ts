@@ -13,6 +13,14 @@ export const propertyTypes = {
 	}
 };
 
+export type InsightId =
+	| 'predicted_flip_rate'
+	| 'predicted_flip_volume'
+	| 'observed_flip_rate'
+	| 'observed_flip_volume'
+	| 'total_sales'
+	| 'median_sale_price';
+
 export interface ConfusionMatrix {
 	tp: number;
 	tn: number;
@@ -97,6 +105,7 @@ class AppState {
 	selectedLayerId = $state<GeoJsonLayerId>('wards');
 	tooltipGeo = $state<GeoPrediction | null>(null);
 	selectedPropertyType = $state<string>('house');
+	selectedInsightId = $state<InsightId>('predicted_flip_rate');
 	modelMetrics = $state<Record<number, YearMetric> | null>(null);
 }
 

@@ -1,4 +1,4 @@
-import { appState, type GeoPrediction, type YearMetric } from './appStore.svelte';
+import { appState, type GeoPrediction, type YearMetric, type InsightId } from './appStore.svelte';
 import type { Map as LeafletMap, TileLayer, GeoJSON, Layer, LeafletEvent } from 'leaflet';
 import { SvelteMap } from 'svelte/reactivity';
 import { scaleLinear } from 'd3-scale';
@@ -20,6 +20,7 @@ class MapState {
 	loadedLayerId = $state<GeoJsonLayerId | null>(null);
 	loadedPropertyType = $state<string | null>(null);
 	currentMaxRate = $state<number>(0.05);
+	currentDomain = $state<number[] | null>(null);
 	selectedBasemap = $state<BasemapId>('cartodb_light');
 	colorScale = $state<((value: number) => string) | null>(null);
 	currentLayerRequestId = $state<number>(0);
@@ -49,6 +50,9 @@ const selectedStyle = {
 	fillColor: '#2e8540',
 	fillOpacity: 0.8
 };
+
+const sequentialColorRange = ['#fff1d2', '#fad980', '#ffae00ff'] as const;
+const divergingColorRange = ['#2166ac', '#ffffbf', '#b2182b'] as const;
 
 const GEOJSON_PROPERTY_KEYS = {
 	zips: { id: 'zip', name: 'zip' },
@@ -85,6 +89,70 @@ export const geoJsonLayers = {
 	}
 };
 export type GeoJsonLayerId = keyof typeof geoJsonLayers | 'none';
+
+type InsightFormat = 'percent' | 'currency' | 'count' | 'raw';
+
+type DomainStrategy = 'sequential' | 'divergingZero';
+
+type InsightConfig = {
+	id: InsightId;
+	label: string;
+	format: InsightFormat;
+	domainStrategy: DomainStrategy;
+	availableFor: ('house' | 'condo')[];
+	accessor: (p: GeoPrediction) => number | null;
+};
+
+export const insightsConfig: Record<InsightId, InsightConfig> = {
+	predicted_flip_rate: {
+		id: 'predicted_flip_rate',
+		label: 'Predicted flip rate',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.predictedFlipRate ?? null
+	},
+	predicted_flip_volume: {
+		id: 'predicted_flip_volume',
+		label: 'Predicted flip count',
+		format: 'count',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.predictedFlips ?? null
+	},
+	observed_flip_rate: {
+		id: 'observed_flip_rate',
+		label: 'Observed flip rate',
+		format: 'percent',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.observedFlipRate ?? null
+	},
+	observed_flip_volume: {
+		id: 'observed_flip_volume',
+		label: 'Observed flip count',
+		format: 'count',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.observedFlips ?? null
+	},
+	total_sales: {
+		id: 'total_sales',
+		label: 'Total sales',
+		format: 'count',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.totalSales ?? null
+	},
+	median_sale_price: {
+		id: 'median_sale_price',
+		label: 'Median sale price',
+		format: 'currency',
+		domainStrategy: 'sequential',
+		availableFor: ['house', 'condo'],
+		accessor: (p) => p.medianSalePrice ?? null
+	}
+};
 
 function getGeoKey(level: string, id: string | number | undefined | null): string {
 	const geoId = String(id ?? '').replace(/\s+/g, '_');
@@ -358,27 +426,59 @@ function updateLayer(year: number) {
 		return;
 	}
 
-	const currentYearRates: number[] = [];
+	const insightId = appState.selectedInsightId;
+	const insight = insightsConfig[insightId];
+
+	if (!insight) {
+		mapState.colorScale = null;
+		mapState.currentDomain = null;
+		return;
+	}
+
+	const values: number[] = [];
 	for (const predictions of predictionMap.values()) {
 		const p = predictions.get(year);
-		if (p?.predictedFlipRate !== undefined) {
-			currentYearRates.push(p.predictedFlipRate);
+		if (!p) continue;
+		const v = insight.accessor(p);
+		if (v !== null && !Number.isNaN(v)) {
+			values.push(v);
 		}
 	}
 
-	if (currentYearRates.length === 0) {
-		mapState.currentMaxRate = mapState.currentMaxRate || 0.05;
+	if (values.length === 0) {
+		mapState.currentDomain = null;
 		mapState.colorScale = null;
 		return;
 	}
 
-	mapState.currentMaxRate = Math.max(...currentYearRates);
+	let domain: number[];
 
-	const maxRate = mapState.currentMaxRate;
+	if (insight.domainStrategy === 'divergingZero') {
+		const maxAbs = Math.max(...values.map((v) => Math.abs(v)));
+		if (!maxAbs || !Number.isFinite(maxAbs)) {
+			mapState.currentDomain = null;
+			mapState.colorScale = null;
+			return;
+		}
+		domain = [-maxAbs, 0, maxAbs];
+	} else {
+		const min = Math.min(...values);
+		const max = Math.max(...values);
+		if (min === max) {
+			const epsilon = Math.abs(min) || 1;
+			domain = [min - epsilon * 0.5, min, min + epsilon * 0.5];
+		} else {
+			const mid = (min + max) / 2;
+			domain = [min, mid, max];
+		}
+	}
 
-	const colorScale = scaleLinear<string>()
-		.domain([0, maxRate * 0.5, maxRate])
-		.range(['#fff1d2', '#fad980', '#ffae00ff']);
+	mapState.currentDomain = domain;
+
+	const colorScale =
+		insight.domainStrategy === 'divergingZero'
+			? scaleLinear<string>().domain(domain).range(divergingColorRange)
+			: scaleLinear<string>().domain(domain).range(sequentialColorRange);
 
 	mapState.colorScale = colorScale;
 
@@ -407,8 +507,8 @@ function updateLayer(year: number) {
 			selectedLayer = leafletLayer;
 			predictionForSelection = prediction;
 		} else {
-			const rate = prediction?.predictedFlipRate ?? 0;
-			const color = colorScale(rate);
+			const value = prediction ? insight.accessor(prediction) : null;
+			const color = value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
 
 			leafletLayer.setStyle({
 				...defaultStyle,
@@ -447,7 +547,9 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 	const predRate = prediction?.predictedFlipRate ?? 0;
 	const observedRate = prediction?.observedFlipRate ?? 0;
 	const totalProps = prediction?.totalProperties ?? 0;
+	const totalSales = prediction?.totalSales ?? 0;
 	const medianSale = prediction?.medianSalePrice ?? 0;
+	const year = prediction?.year;
 	const geoLevel = prediction.geographicLevel;
 	let geoLabel = '';
 
@@ -464,7 +566,7 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 	return `
 		<div class="min-w-[160px] overflow-hidden opacity-100">
 			<div class="bg-gray-50 p-2 border-b border-gray-300 flex justify-between items-center text-gray-900 text-base">
-				<span class="">${geoLabel}</span>
+				<span class="">${geoLabel}${year ? ` (${year})` : ''}</span>
 				<span class="font-bold">${geoName}</span>
 			</div>
 			<div class="p-2">
@@ -485,6 +587,10 @@ function generateTooltipHtml(geoName: string, prediction: GeoPrediction | undefi
 				<div class="flex justify-between items-center text-gray-600">
 					<span class="text-gray-400 mr-1">Median Sale:</span>
 					<span>$${formatComma(medianSale)}</span>
+				</div>
+				<div class="flex justify-between items-center text-gray-600">
+					<span class="text-gray-400 mr-1">Total Sales:</span>
+					<span>${formatComma(totalSales)}</span>
 				</div>
 				<div class="flex justify-between items-center text-gray-600">
 					<span class="text-gray-400 mr-1">Total Props:</span>
@@ -524,8 +630,10 @@ function attachFeatureEvents(
 				e.target.setStyle(selectedStyle);
 			} else {
 				const prediction = mapState.predictionMapCache?.get(fullGeoId)?.get(year!);
-				const rate = prediction?.predictedFlipRate ?? 0;
-				const color = mapState.colorScale ? mapState.colorScale(rate) : '#ccc';
+				const insightId = appState.selectedInsightId;
+				const insight = insightsConfig[insightId];
+				const value = prediction && insight ? insight.accessor(prediction) : null;
+				const color = value !== null && mapState.colorScale ? mapState.colorScale(value) : '#ccc';
 				e.target.setStyle({
 					...defaultStyle,
 					fillColor: color
@@ -579,6 +687,7 @@ export const clearGeoJsonLayer = () => {
 	mapState.loadedPropertyType = null;
 	mapState.selectedLayerGeoId = null;
 	mapState.currentMaxRate = 0.05;
+	mapState.currentDomain = null;
 	mapState.colorScale = null;
 };
 

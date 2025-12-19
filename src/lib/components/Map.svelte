@@ -66,6 +66,7 @@
 		const layerId = appState.selectedLayerId;
 		const year = appState.selectedYear;
 		const propertyType = appState.selectedPropertyType;
+		void appState.selectedInsightId;
 
 		// NOTE: Not calling `untrack()` here causes an infinite loop
 		// since we are calling from reactive states

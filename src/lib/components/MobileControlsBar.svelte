@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { appState, propertyTypes } from '$lib/stores/appStore.svelte';
+	import { appState, propertyTypes, type InsightId } from '$lib/stores/appStore.svelte';
+	import { insightsConfig } from '$lib/stores/mapStore.svelte';
 	import GeoLayerControl from './GeoLayerControl.svelte';
 	import YearControl from './YearControl.svelte';
 	import PropertyTypeControl from './PropertyTypeControl.svelte';
+	import InsightControl from './InsightControl.svelte';
 	import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-svelte';
 
 	let isOpen = $state(false);
@@ -26,6 +28,10 @@
 
 	const getPropertyTypeLabel = (key: string) => {
 		return propertyTypes[key as keyof typeof propertyTypes]?.name ?? 'Property Type';
+	};
+
+	const getInsightLabel = (id: InsightId) => {
+		return insightsConfig[id]?.label ?? 'Insight';
 	};
 </script>
 
@@ -51,6 +57,7 @@
 			<span>{layerLabels[appState.selectedLayerId] ?? appState.selectedLayerId}</span>
 			<span>• {appState.selectedYear}</span>
 			<span>• {getPropertyTypeLabel(appState.selectedPropertyType)}</span>
+			<span>• {getInsightLabel(appState.selectedInsightId as InsightId)}</span>
 		</div>
 	</div>
 
@@ -72,10 +79,8 @@
 				<div>
 					<label
 						for="year_control"
-						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400">Year</label
 					>
-						Year
-					</label>
 					<YearControl />
 				</div>
 
@@ -87,6 +92,16 @@
 						Property Type
 					</label>
 					<PropertyTypeControl />
+				</div>
+
+				<div class="col-span-2">
+					<label
+						for="insight_control"
+						class="mb-1 block text-[0.65rem] text-gray-600 dark:text-gray-400"
+					>
+						Insight
+					</label>
+					<InsightControl />
 				</div>
 			</div>
 		</div>
