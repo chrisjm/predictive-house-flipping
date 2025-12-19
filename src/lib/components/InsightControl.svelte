@@ -38,7 +38,7 @@
 	}
 </script>
 
-<div class="flex w-full flex-col gap-2">
+<div class="flex w-full flex-col gap-2" data-tour="insight-control">
 	<div
 		class="grid grid-cols-2 overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
 	>

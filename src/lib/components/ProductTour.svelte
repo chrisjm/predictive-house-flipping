@@ -28,7 +28,7 @@
 	let lastSelectedGeoId: string | null = null;
 	let isRandomSelecting = $state(false);
 	const TOUR_LAYER: GeoJsonLayerId = 'wards';
-	const SELECT_GEO_STEP_INDEX = 5;
+	const SELECT_GEO_STEP_INDEX = 6;
 
 	function isVisibleElement(el: Element) {
 		if (!(el instanceof HTMLElement)) return true;
@@ -211,6 +211,22 @@
 					title: 'Property type',
 					description:
 						'Filter predictions by property type. The choropleth will recalculate and recolor.',
+					side: 'right',
+					align: 'start'
+				}
+			},
+			{
+				element: () =>
+					getElement([
+						'[data-tour="insight-control"]',
+						'#insight_control',
+						'[data-tour="sidebar-controls"]',
+						'[data-tour="mobile-controls"]'
+					]),
+				popover: {
+					title: 'Insight',
+					description:
+						'This controls what the choropleth colors represent. For this tour we’ll stick with the default settings, but you can explore Flips vs Market later.',
 					side: 'right',
 					align: 'start'
 				}
@@ -448,7 +464,7 @@
 		if (!isStarted || !driverObj || !driverObj.isActive()) return;
 
 		const activeIndex = driverObj.getActiveIndex();
-		const isSelectGeoStep = activeIndex === 5;
+		const isSelectGeoStep = activeIndex === SELECT_GEO_STEP_INDEX;
 		if (!isSelectGeoStep) return;
 
 		const selectedGeoId = appState.selectedGeo?.geoId ?? null;
