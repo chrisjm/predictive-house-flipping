@@ -8,8 +8,8 @@
 </script>
 
 <select
-	id="geo_layer_control"
-	name="geo_layer_control"
+	id="property_type_control"
+	name="property_type_control"
 	class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
 	value={appState.selectedPropertyType}
 	onchange={onPropertyTypeChange}

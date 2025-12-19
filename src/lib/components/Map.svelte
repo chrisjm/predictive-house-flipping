@@ -105,5 +105,6 @@
 
 <div
 	class="z-[10] h-full w-full bg-gray-100 md:h-screen dark:bg-gray-900"
+	data-tour="map"
 	bind:this={mapElement}
 ></div>

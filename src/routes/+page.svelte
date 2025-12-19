@@ -6,6 +6,7 @@
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import MobileControlsBar from '$lib/components/MobileControlsBar.svelte';
 	import MobileDetailsPanel from '$lib/components/MobileDetailsPanel.svelte';
+	import ProductTour from '$lib/components/ProductTour.svelte';
 
 	let mouseX = $state(0);
 	let mouseY = $state(0);
@@ -57,3 +58,5 @@
 </div>
 
 <Tooltip {mouseX} {mouseY} />
+
+<ProductTour />

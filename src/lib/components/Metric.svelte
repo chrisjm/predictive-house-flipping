@@ -2,6 +2,7 @@
 	import { appState, type GeoPrediction } from '$lib/stores/appStore.svelte';
 	import Sparkline from './Sparkline.svelte';
 	import { Popover } from 'svelte-ux';
+	import type { Snippet } from 'svelte';
 
 	let {
 		data,
@@ -13,7 +14,7 @@
 	}: {
 		data: GeoPrediction[];
 		title: string;
-		description?: () => unknown;
+		description?: Snippet;
 		key: keyof GeoPrediction;
 		formatValue: (val: number) => string;
 		useTrendColors?: boolean;

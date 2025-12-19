@@ -12,7 +12,6 @@
 	import LocationRisk from './LocationRisk.svelte';
 	import PermitActivity from './PermitActivity.svelte';
 	import ModelEvalPopover from './ModelEvalPopover.svelte';
-	import { Heart } from 'lucide-svelte';
 
 	const formatPercent = format('.1%');
 
@@ -24,7 +23,10 @@
 	};
 </script>
 
-<div class="flex h-full min-h-0 flex-col bg-blue-50 dark:bg-gray-800 dark:text-gray-200">
+<div
+	class="flex h-full min-h-0 flex-col bg-blue-50 dark:bg-gray-800 dark:text-gray-200"
+	data-tour="sidebar"
+>
 	<div class="flex-1 overflow-y-auto p-3">
 		<div class="mb-2 flex items-center justify-between">
 			<h2 class="text-lg font-semibold">Chicago House Flipping Analysis (2006-2022)</h2>
@@ -33,7 +35,7 @@
 
 		<hr class="my-2" />
 
-		<div class="mb-2 grid grid-cols-2 gap-3">
+		<div class="mb-2 grid grid-cols-2 gap-3" data-tour="sidebar-controls">
 			<div>
 				<label for="geo_layer_control" class="mb-1 block text-xs text-gray-600 dark:text-gray-400">
 					Geo Boundary
@@ -62,7 +64,7 @@
 		<hr class="my-2 border-gray-300" />
 
 		{#if appState.selectedGeo}
-			<div class="mb-3 space-y-4">
+			<div class="mb-3 space-y-4" data-tour="sidebar-selected-geo">
 				<div>
 					<h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">
 						{levelLabels[appState.selectedGeo.geographicLevel] ?? 'ID'}:
@@ -79,10 +81,12 @@
 								>
 									Predictions ({appState.selectedYear})
 								</h4>
-								<ModelEvalPopover
-									metrics={appState.modelMetrics?.[appState.selectedYear]}
-									year={appState.selectedYear}
-								/>
+								<div data-tour="model-accuracy">
+									<ModelEvalPopover
+										metrics={appState.modelMetrics?.[appState.selectedYear]}
+										year={appState.selectedYear}
+									/>
+								</div>
 							</div>
 							<div class="grid grid-cols-2 gap-3">
 								<div class="col-span-2 rounded bg-red-100 p-2 dark:bg-red-900/30">
@@ -119,49 +123,61 @@
 					</div>
 				</div>
 
-				<CollapsibleSection title="Observed vs. Predicted" startOpen={false} showYear={false}>
-					<TrendCharts geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-observed-vs-predicted">
+					<CollapsibleSection
+						title="Observed vs. Predicted"
+						startOpen={true}
+						showYear={false}
+						dataTour="section-observed-vs-predicted"
+					>
+						<TrendCharts geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Market Overview" startOpen={false}>
-					<MarketOverview geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-market-overview">
+					<CollapsibleSection
+						title="Market Overview"
+						startOpen={true}
+						dataTour="section-market-overview"
+					>
+						<MarketOverview geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Property Details" startOpen={false}>
-					<PropertyDetails geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-property-details">
+					<CollapsibleSection
+						title="Property Details"
+						startOpen={true}
+						dataTour="section-property-details"
+					>
+						<PropertyDetails geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Location & Risk" startOpen={false}>
-					<LocationRisk geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-location-risk">
+					<CollapsibleSection
+						title="Location & Risk"
+						startOpen={true}
+						dataTour="section-location-risk"
+					>
+						<LocationRisk geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 
-				<CollapsibleSection title="Permit Activity" startOpen={false}>
-					<PermitActivity geoId={appState.selectedGeo.geoId} />
-				</CollapsibleSection>
+				<div data-tour="section-permit-activity">
+					<CollapsibleSection
+						title="Permit Activity"
+						startOpen={true}
+						dataTour="section-permit-activity"
+					>
+						<PermitActivity geoId={appState.selectedGeo.geoId} />
+					</CollapsibleSection>
+				</div>
 			</div>
 		{:else}
 			<div class="py-4 text-center text-xs text-gray-500 italic dark:text-gray-400">
 				Click a shape on the map to see details
 			</div>
 		{/if}
-	</div>
-	<div
-		class="border-t border-gray-200 px-3 py-2 text-center text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400"
-	>
-		<span
-			>Built with <Heart
-				class="mb-1 inline-block fill-red-500 stroke-gray-500"
-				size={16}
-				stroke="none"
-			/> using
-		</span>
-		<a href="http://svelte.dev" target="_blank" class="underline hover:text-blue-500">SvelteKit</a>,
-		<a href="https://layerchart.com/" target="_blank" class="underline hover:text-blue-500"
-			>LayerChart</a
-		>,
-		<a href="https://svelte-ux.techniq.dev/" target="_blank" class="underline hover:text-blue-500"
-			>Svelte-UX</a
-		>, and
-		<a href="https://d3js.org" target="_blank" class="underline hover:text-blue-500">D3.js</a>
 	</div>
 </div>

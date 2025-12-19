@@ -33,7 +33,7 @@
 	}
 </script>
 
-<div class="pointer-events-auto px-2">
+<div class="pointer-events-auto px-2" data-tour="mobile-details">
 	<div
 		class="mx-auto w-full max-w-md overflow-hidden rounded-t-2xl bg-blue-50/95 text-xs shadow-lg backdrop-blur dark:bg-gray-900/95"
 	>
@@ -84,10 +84,12 @@
 						>
 							Predictions ({appState.selectedYear})
 						</h4>
-						<ModelEvalPopover
-							metrics={appState.modelMetrics?.[appState.selectedYear]}
-							year={appState.selectedYear}
-						/>
+						<div data-tour="model-accuracy">
+							<ModelEvalPopover
+								metrics={appState.modelMetrics?.[appState.selectedYear]}
+								year={appState.selectedYear}
+							/>
+						</div>
 					</div>
 					<div class="grid grid-cols-2 gap-3">
 						<div class="col-span-2 rounded bg-red-100 p-2 dark:bg-red-900/30">
@@ -127,23 +129,44 @@
 					</div>
 				</div>
 
-				<CollapsibleSection title="Observed vs. Predicted" startOpen={false} showYear={false}>
+				<CollapsibleSection
+					title="Observed vs. Predicted"
+					startOpen={false}
+					showYear={false}
+					dataTour="section-observed-vs-predicted"
+				>
 					<TrendCharts geoId={appState.selectedGeo.geoId} />
 				</CollapsibleSection>
 
-				<CollapsibleSection title="Market Overview" startOpen={false}>
+				<CollapsibleSection
+					title="Market Overview"
+					startOpen={false}
+					dataTour="section-market-overview"
+				>
 					<MarketOverview geoId={appState.selectedGeo.geoId} />
 				</CollapsibleSection>
 
-				<CollapsibleSection title="Property Details" startOpen={false}>
+				<CollapsibleSection
+					title="Property Details"
+					startOpen={false}
+					dataTour="section-property-details"
+				>
 					<PropertyDetails geoId={appState.selectedGeo.geoId} />
 				</CollapsibleSection>
 
-				<CollapsibleSection title="Location & Risk" startOpen={false}>
+				<CollapsibleSection
+					title="Location & Risk"
+					startOpen={false}
+					dataTour="section-location-risk"
+				>
 					<LocationRisk geoId={appState.selectedGeo.geoId} />
 				</CollapsibleSection>
 
-				<CollapsibleSection title="Permit Activity" startOpen={false}>
+				<CollapsibleSection
+					title="Permit Activity"
+					startOpen={false}
+					dataTour="section-permit-activity"
+				>
 					<PermitActivity geoId={appState.selectedGeo.geoId} />
 				</CollapsibleSection>
 			</div>
