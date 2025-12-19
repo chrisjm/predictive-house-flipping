@@ -155,7 +155,7 @@
 				popover: {
 					title: 'Welcome',
 					description:
-						'Quick tour: see how the sidebar filters affect the choropleth and how selecting a geography updates the details.',
+						'Quick tour: see how the sidebar filters affect the choropleth (color-coded map) and how selecting a geography updates the details.',
 					side: 'bottom',
 					align: 'center'
 				}
