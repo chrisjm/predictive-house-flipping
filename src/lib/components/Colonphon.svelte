@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Heart } from 'lucide-svelte';
 	import type { Snippet } from 'svelte';
 
 	let { children } = $props<{
