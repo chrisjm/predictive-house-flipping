@@ -1,17 +1,15 @@
 <script lang="ts">
 	import { Heart } from 'lucide-svelte';
+	import type { Snippet } from 'svelte';
 
 	let { children } = $props<{
-		children?: any;
+		children?: Snippet;
 	}>();
 </script>
 
 <div class="px-3 py-2 text-center text-xs text-gray-500 dark:text-gray-400" data-tour="tour-outro">
 	<span
-		>Built with <Heart
-			class="mb-1 inline-block fill-red-500 stroke-none"
-			size={16}
-		/> using
+		>Built with <Heart class="mb-1 inline-block fill-red-500 stroke-none" size={16} /> using
 	</span>
 	<a href="http://svelte.dev" target="_blank" class="underline hover:text-blue-500">SvelteKit</a>,
 	<a href="https://layerchart.com/" target="_blank" class="underline hover:text-blue-500"
