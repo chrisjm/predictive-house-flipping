@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { AtomIcon, FolderKanban, Hammer, Heart, Search, Sun } from 'lucide-svelte';
-	import ConfettiPopup from './ConfettiPopup.svelte';
+	import CreditsPopup from './CreditsPopup.svelte';
 	import Colonphon from './Colonphon.svelte';
 
 	const credits = [
@@ -41,8 +41,6 @@
 			description: 'Dataframes, Graphics, Writing, Python, LaTeX'
 		}
 	];
-
-	const acknowledgements = [];
 
 	let isOpen = $state(false);
 
@@ -87,21 +85,21 @@
 			<div class="mt-1">
 				<strong>Credits:</strong>
 				{#each credits as credit, index (credit.name)}
-					<ConfettiPopup name={credit.name}>
+					<CreditsPopup name={credit.name}>
 						<div
 							class="relative z-[90] flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
 						>
 							<credit.icon class={credit.iconClass} strokeWidth={2} size="24" />
 							<span>{credit.description}</span>
 						</div>
-					</ConfettiPopup>{#if index < credits.length - 1},{/if}
+					</CreditsPopup>{#if index < credits.length - 1},{/if}
 				{/each}
 			</div>
 		</div>
 	{/if}
 
 	<div class="relative z-[90]">
-		<Colonphon showBorder={false}>
+		<Colonphon>
 			<span class="mx-2">·</span>
 			<button
 				type="button"
