@@ -110,3 +110,14 @@ class AppState {
 }
 
 export const appState = new AppState();
+
+export function resetAppStateForTests() {
+	appState.hoveredGeo = null;
+	appState.selectedGeo = null;
+	appState.selectedYear = 2022;
+	appState.selectedLayerId = 'wards';
+	appState.tooltipGeo = null;
+	appState.selectedPropertyType = 'house';
+	appState.selectedInsightId = 'predicted_flip_rate';
+	appState.modelMetrics = null;
+}

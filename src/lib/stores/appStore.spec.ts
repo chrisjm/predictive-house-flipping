@@ -1,18 +1,13 @@
-import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-const loadAppState = async () => {
-	const mod = await import('./appStore.svelte');
-	return mod.appState;
-};
+import { appState, resetAppStateForTests } from './appStore.svelte';
 
 describe('appState', () => {
 	beforeEach(() => {
-		vi.resetModules();
+		resetAppStateForTests();
 	});
 
-	it('initializes with sensible defaults', async () => {
-		const appState = await loadAppState();
-
+	it('initializes with sensible defaults', () => {
 		expect(appState.selectedYear).toBe(2022);
 		expect(appState.selectedLayerId).toBe('wards');
 		expect(appState.selectedPropertyType).toBe('house');
@@ -21,9 +16,7 @@ describe('appState', () => {
 		expect(appState.selectedGeo).toBeNull();
 	});
 
-	it('allows mutating selection fields', async () => {
-		const appState = await loadAppState();
-
+	it('allows mutating selection fields', () => {
 		appState.selectedYear = 2015;
 		appState.selectedLayerId = 'tracts';
 		appState.selectedPropertyType = 'condo';
