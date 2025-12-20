@@ -36,7 +36,7 @@
 	</div>
 	<div class="flex-1 overflow-hidden">
 		<div class="flex h-full">
-			<div class="relative w-full md:w-2/3">
+			<div class="relative z-[10] w-full md:w-2/3">
 				<Map />
 				<div
 					class="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between md:hidden"

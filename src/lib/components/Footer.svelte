@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { AtomIcon, FolderKanban, Hammer, Heart, Search, Sun } from 'lucide-svelte';
-	import ConfettiPopup from './ConfettiPopup.svelte';
+	import CreditsPopup from './CreditsPopup.svelte';
+	import Colonphon from './Colonphon.svelte';
 
 	const credits = [
 		{
@@ -46,58 +47,68 @@
 	function toggleOpen() {
 		isOpen = !isOpen;
 	}
+
+	function close() {
+		isOpen = false;
+	}
+
+	function handleKeyDown(event: KeyboardEvent) {
+		if (event.key === 'Escape') close();
+	}
 </script>
 
-<div
-	class="border-t border-gray-300 bg-blue-50 p-3 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
->
-	<div class="hidden md:block">
-		<div class="font-medium">CSE 6242: Data Analysis & Visualization (Fall 2025) Team 84</div>
-		<div class="mt-0.5">
-			<strong>Credits:</strong>
-			{#each credits as credit, index (credit.name)}
-				<ConfettiPopup name={credit.name}>
-					<div
-						class="flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
-					>
-						<credit.icon class={credit.iconClass} strokeWidth={2} size="24" />
-						<span>{credit.description}</span>
-					</div>
-				</ConfettiPopup>{#if index < credits.length - 1},{/if}
-			{/each}
-		</div>
-	</div>
+<svelte:window onkeydown={handleKeyDown} />
 
-	<div class="md:hidden">
+<footer
+	class="relative z-[60] border-t border-gray-300 bg-blue-50 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+>
+	{#if isOpen}
 		<button
 			type="button"
-			class="flex w-full items-center justify-between font-medium"
-			onclick={toggleOpen}
-		>
-			<span>CSE 6242: Team 84 Credits</span>
-			<span class="text-[0.7rem]">
-				{#if isOpen}
-					Hide
-				{:else}
-					Show
-				{/if}
-			</span>
-		</button>
+			class="fixed inset-0 z-[70] cursor-default"
+			onclick={close}
+			aria-label="Close credits"
+		></button>
+	{/if}
 
-		{#if isOpen}
+	{#if isOpen}
+		<div
+			class="absolute right-0 bottom-full left-0 z-[80] max-h-[55vh] overflow-auto border-t border-gray-300 bg-blue-50 p-3 text-xs text-gray-600 shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+		>
+			<div class="flex items-start justify-between gap-3">
+				<div class="font-medium">
+					Originally built for CSE 6242: Data Analysis & Visualization (Fall 2025) Team 84
+				</div>
+				<button type="button" class="underline" onclick={close}>Close</button>
+			</div>
+
 			<div class="mt-1">
 				<strong>Credits:</strong>
 				{#each credits as credit, index (credit.name)}
-					<ConfettiPopup name={credit.name}>
+					<CreditsPopup name={credit.name}>
 						<div
-							class="mt-1 flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
+							class="relative z-[90] flex items-center gap-x-1 rounded bg-gray-900 px-4 py-2 text-xs text-white shadow"
 						>
 							<credit.icon class={credit.iconClass} strokeWidth={2} size="24" />
 							<span>{credit.description}</span>
 						</div>
-					</ConfettiPopup>{#if index < credits.length - 1},{/if}
+					</CreditsPopup>{#if index < credits.length - 1},{/if}
 				{/each}
 			</div>
-		{/if}
+		</div>
+	{/if}
+
+	<div class="relative z-[90]">
+		<Colonphon>
+			<span class="mx-2">·</span>
+			<button
+				type="button"
+				class="underline hover:text-blue-500"
+				onclick={toggleOpen}
+				aria-expanded={isOpen}
+			>
+				Credits
+			</button>
+		</Colonphon>
 	</div>
-</div>
+</footer>

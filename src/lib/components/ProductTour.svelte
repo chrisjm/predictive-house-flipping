@@ -490,7 +490,7 @@
 {#if showButton}
 	<button
 		type="button"
-		class="fixed right-4 bottom-4 z-[1000] hidden rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-300 focus:outline-none md:block"
+		class="fixed right-4 bottom-2 z-[100] hidden rounded-full bg-blue-600 px-3 py-1.5 text-xs leading-none font-semibold text-white shadow-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-300 focus:outline-none md:block"
 		onclick={() => start(true)}
 		oncontextmenu={(e) => {
 			e.preventDefault();
