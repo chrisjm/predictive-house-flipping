@@ -25,7 +25,7 @@ if (typeof window !== 'undefined') {
 	window.matchMedia =
 		window.matchMedia ||
 		((query: string): MediaQueryList => {
-			let matches = false;
+			const matches = false;
 			return {
 				matches,
 				media: query,
