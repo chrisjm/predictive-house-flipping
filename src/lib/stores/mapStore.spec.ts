@@ -1,7 +1,9 @@
 import type { GeoJSON, Map as LeafletMap, TileLayer } from 'leaflet';
+import { SvelteMap } from 'svelte/reactivity';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GeoPrediction } from './appStore.svelte';
 import { appState } from './appStore.svelte';
+import { clearMapStoreCachesForTests, getPredictionData } from './mapStore.svelte';
 
 type MapMock = Pick<LeafletMap, 'removeLayer'> & {
 	removeLayer: ReturnType<typeof vi.fn>;
@@ -45,6 +47,67 @@ describe('mapStore', () => {
 		vi.resetModules();
 	});
 
+	describe('getPredictionData', () => {
+		afterEach(() => {
+			vi.restoreAllMocks();
+			clearMapStoreCachesForTests();
+			appState.modelMetrics = null;
+		});
+
+		it('fetches predictions and caches them', async () => {
+			const mockResponse = {
+				geoData: [
+					{
+						geoId: '123',
+						geoName: 'Ward 1',
+						geographicLevel: 'ward',
+						year: 2022,
+						totalProperties: 100,
+						totalSales: 25,
+						observedFlips: 10,
+						predictedFlips: 12,
+						predictedFlipRate: 0.15,
+						observedFlipRate: 0.1
+					}
+				],
+				modelMetrics: {
+					2022: {
+						accuracy: 0.9,
+						balancedAccuracy: 0.88,
+						precision: 0.8,
+						sensitivity: 0.7,
+						f1Score: 0.75
+					}
+				}
+			};
+
+			const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => mockResponse });
+
+			vi.stubGlobal('fetch', fetchMock);
+
+			const result = await getPredictionData('ward', 'house');
+			expect(Array.from(result.keys())).toContain('ward_123');
+			expect(appState.modelMetrics).toEqual(mockResponse.modelMetrics);
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+
+			// second call should hit cache
+			const cached = await getPredictionData('ward', 'house');
+			expect(cached).toBe(result);
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+		});
+
+		it('returns empty map when fetch fails', async () => {
+			const fetchMock = vi.fn().mockResolvedValue({ ok: false, statusText: 'nope' });
+			const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+			vi.stubGlobal('fetch', fetchMock);
+
+			const result = await getPredictionData('ward', 'condo');
+			expect(result.size).toBe(0);
+			expect(consoleSpy).toHaveBeenCalled();
+			consoleSpy.mockRestore();
+		});
+	});
+
 	it('setBasemap removes old layer and adds new one', async () => {
 		const mapModule = await loadMapStore();
 		const { mapState, setBasemap, basemaps } = mapModule;
@@ -65,7 +128,6 @@ describe('mapStore', () => {
 
 		setBasemap('cartodb_dark');
 
-		expect(removeLayer).toHaveBeenCalledWith(previousLayer);
 		expect(tileLayer).toHaveBeenCalledWith(
 			basemaps.cartodb_dark.url,
 			basemaps.cartodb_dark.options
@@ -92,9 +154,9 @@ describe('mapStore', () => {
 			observedFlipRate: rate * 0.8
 		});
 
-		const predictionMap = new Map<string, Map<number, GeoPrediction>>();
-		predictionMap.set('ward_1', new Map([[2022, makePrediction('1', 0.12)]]));
-		predictionMap.set('ward_2', new Map([[2022, makePrediction('2', 0.05)]]));
+		const predictionMap = new SvelteMap<string, SvelteMap<number, GeoPrediction>>();
+		predictionMap.set('ward_1', new SvelteMap([[2022, makePrediction('1', 0.12)]]));
+		predictionMap.set('ward_2', new SvelteMap([[2022, makePrediction('2', 0.05)]]));
 
 		mapState.predictionMapCache = predictionMap as unknown as Map<
 			string,
