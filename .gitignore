@@ -26,3 +26,6 @@ static/api/*.json
 
 /datasets/*
 .ipynb_checkpoints
+
+# Testing
+/coverage
