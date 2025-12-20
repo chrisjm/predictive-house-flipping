@@ -201,7 +201,7 @@ export async function getPredictionData(
 		for (const pred of geoData) {
 			const geoKey = getGeoKey(level, pred.geoId);
 			if (!predictionMap.has(geoKey)) {
-				predictionMap.set(geoKey, new Map<number, GeoPrediction>());
+				predictionMap.set(geoKey, new SvelteMap<number, GeoPrediction>());
 			}
 			predictionMap.get(geoKey)!.set(pred.year, pred);
 		}

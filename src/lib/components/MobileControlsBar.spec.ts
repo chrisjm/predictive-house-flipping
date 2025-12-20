@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import MobileControlsBar from './MobileControlsBar.svelte';
 import { appState, resetAppStateForTests } from '$lib/stores/appStore.svelte';
+import type { GeoPrediction } from '$lib/stores/appStore.svelte';
 
 describe('MobileControlsBar', () => {
 	beforeEach(() => {
@@ -24,7 +25,7 @@ describe('MobileControlsBar', () => {
 			totalProperties: 0,
 			totalSales: 0,
 			year: 2022
-		} as any;
+		} satisfies GeoPrediction;
 	});
 
 	it('shows summary labels with current selections', () => {

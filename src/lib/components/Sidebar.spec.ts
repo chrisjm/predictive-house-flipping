@@ -6,6 +6,7 @@ import type { Snippet } from 'svelte';
 import Sidebar from './Sidebar.svelte';
 import CollapsibleSection from './CollapsibleSection.svelte';
 import { appState, resetAppStateForTests } from '$lib/stores/appStore.svelte';
+import type { GeoPrediction } from '$lib/stores/appStore.svelte';
 
 describe('CollapsibleSection', () => {
 	let originalAnimate: typeof Element.prototype.animate;
@@ -85,7 +86,7 @@ describe('Sidebar', () => {
 			year: 2022,
 			totalProperties: 100,
 			totalSales: 50
-		} as any;
+		} satisfies GeoPrediction;
 
 		render(Sidebar);
 
