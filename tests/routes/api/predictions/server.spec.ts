@@ -100,9 +100,9 @@ describe('api/predictions GET', () => {
 		dbMocks.DatabaseMock.mockImplementationOnce(function DatabaseMockErrorCtor() {
 			throw new Error('boom');
 		});
-		const response = await getPredictions({
-			url: new URL('http://test/path?level=wards&property_type=house')
-		} as any);
+		const response = await getPredictions(
+			mockPredictionsEvent('http://test/path?level=wards&property_type=house')
+		);
 		expect(response.status).toBe(500);
 	});
 });
