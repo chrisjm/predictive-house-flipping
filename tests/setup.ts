@@ -6,6 +6,7 @@ afterEach(() => {
 	cleanup();
 });
 
+// Minimal ResizeObserver stub so LayerCake + Svelte components don't crash in Vitest.
 class ResizeObserverMock {
 	callback: ResizeObserverCallback;
 	constructor(callback: ResizeObserverCallback) {
@@ -21,6 +22,7 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
 	value: ResizeObserverMock
 });
 
+// LayerCake expects non-zero container measurements. Provide a realistic default box.
 const defaultBoundingRect: DOMRect = {
 	width: 400,
 	height: 250,
@@ -35,10 +37,42 @@ const defaultBoundingRect: DOMRect = {
 	}
 };
 
-Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+function mockBoundingRect() {
+	return defaultBoundingRect;
+}
+
+// Force every element measurement call to use the mock rectangle.
+Object.defineProperty(Element.prototype, 'getBoundingClientRect', {
 	writable: true,
-	value() {
-		return defaultBoundingRect;
+	value: mockBoundingRect
+});
+
+// Provide matching client/offset measurements so layout math stays consistent.
+Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+	configurable: true,
+	get() {
+		return defaultBoundingRect.width;
+	}
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+	configurable: true,
+	get() {
+		return defaultBoundingRect.height;
+	}
+});
+
+Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+	configurable: true,
+	get() {
+		return defaultBoundingRect.width;
+	}
+});
+
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+	configurable: true,
+	get() {
+		return defaultBoundingRect.height;
 	}
 });
 
