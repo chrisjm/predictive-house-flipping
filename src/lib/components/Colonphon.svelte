@@ -1,9 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { children } = $props<{
-		children?: Snippet;
-	}>();
+	let { children }: { children?: Snippet } = $props();
 </script>
 
 <div class="px-3 py-3 text-center text-xs text-gray-500 dark:text-gray-400" data-tour="tour-outro">
@@ -18,5 +16,7 @@
 	<a href="https://svelte-ux.techniq.dev/" target="_blank" class="underline hover:text-blue-500"
 		>Svelte-UX</a
 	>
-	{@render children?.()}
+	<span>
+		{@render children?.()}
+	</span>
 </div>

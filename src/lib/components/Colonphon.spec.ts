@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
+import { createRawSnippet } from 'svelte';
 
 import Colonphon from './Colonphon.svelte';
 
@@ -11,5 +12,18 @@ describe('Colonphon', () => {
 		expectedTech.forEach((label) => {
 			expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
 		});
+	});
+
+	it('renders optional children content', () => {
+		const extraSnippet = createRawSnippet(() => ({
+			render: () => 'Additional credits'
+		}));
+		render(Colonphon, {
+			props: {
+				children: extraSnippet
+			}
+		});
+
+		expect(screen.getByText(/Additional credits/)).toBeInTheDocument();
 	});
 });
