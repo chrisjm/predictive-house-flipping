@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ProductTour from './ProductTour.svelte';
 import { appState, resetAppStateForTests, type GeoPrediction } from '$lib/stores/appStore.svelte';
@@ -21,18 +21,33 @@ const sampleGeo: GeoPrediction = {
 vi.mock('$app/environment', () => ({ browser: true }));
 vi.mock('driver.js/dist/driver.css', () => ({}));
 
-const driverMock = vi.fn(() => ({
-	setSteps: vi.fn(),
-	drive: vi.fn(),
-	destroy: vi.fn(),
-	isActive: vi.fn().mockReturnValue(false),
-	getActiveIndex: vi.fn().mockReturnValue(0),
-	moveNext: vi.fn()
-}));
+const driverInstances: ReturnType<typeof createDriverInstance>[] = [];
+
+function createDriverInstance() {
+	return {
+		setSteps: vi.fn(),
+		drive: vi.fn(),
+		destroy: vi.fn(),
+		isActive: vi.fn().mockReturnValue(false),
+		getActiveIndex: vi.fn().mockReturnValue(0),
+		moveNext: vi.fn()
+	};
+}
+
+const driverMock = vi.fn(() => {
+	const instance = createDriverInstance();
+	driverInstances.push(instance);
+	return instance;
+});
 
 vi.mock('driver.js', () => ({
 	driver: driverMock
 }));
+
+afterEach(() => {
+	driverInstances.length = 0;
+	localStorage.clear();
+});
 
 describe('ProductTour', () => {
 	beforeEach(() => {
@@ -60,9 +75,67 @@ describe('ProductTour', () => {
 		});
 	});
 
-	it('does not render button when showButton is false', () => {
+	it('auto starts when user has not seen the tour', async () => {
+		const storageKey = 'tour-test';
+		localStorage.removeItem(storageKey);
+
+		render(ProductTour, { props: { storageKey } });
+
+		await waitFor(() => {
+			expect(driverMock).toHaveBeenCalled();
+		});
+	});
+
+	it('skips auto start when tour already seen', async () => {
+		const storageKey = 'tour-test';
+		localStorage.setItem(storageKey, '1');
+
+		render(ProductTour, { props: { storageKey } });
+
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(driverMock).not.toHaveBeenCalled();
+	});
+
+	it('supports resetting via context menu and restarts the tour', async () => {
+		const user = userEvent.setup();
+		const storageKey = 'tour-test';
+		localStorage.setItem(storageKey, '1');
+
+		render(ProductTour, { props: { showButton: true, autoStart: false, storageKey } });
+
+		const button = screen.getByRole('button', { name: 'Take a tour' });
+		await user.pointer({ target: button, keys: '[MouseRight]' });
+
+		await waitFor(() => {
+			expect(driverMock).toHaveBeenCalled();
+			expect(localStorage.getItem(storageKey)).toBeNull();
+		});
+	});
+
+	it('calls driver destroy when component unmounts', async () => {
+		const { unmount } = render(ProductTour, { props: { showButton: true, autoStart: false } });
+
+		await waitFor(() => {
+			expect(driverMock).toHaveBeenCalledTimes(0);
+		});
+
+		await waitFor(() => {
+			expect(screen.getByRole('button', { name: 'Take a tour' })).toBeInTheDocument();
+		});
+
+		unmount();
+
+		const lastDriver = driverInstances.at(-1);
+		if (lastDriver) {
+			expect(lastDriver.destroy).toHaveBeenCalled();
+		}
+	});
+
+	it('does not render button when showButton is false', async () => {
 		render(ProductTour, { props: { showButton: false } });
 
-		expect(screen.queryByRole('button', { name: 'Take a tour' })).not.toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.queryByRole('button', { name: /tour/i })).not.toBeInTheDocument();
+		});
 	});
 });

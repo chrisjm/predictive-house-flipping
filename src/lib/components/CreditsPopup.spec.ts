@@ -5,7 +5,7 @@ import { createRawSnippet } from 'svelte';
 import CreditsPopup from './CreditsPopup.svelte';
 
 const tooltipSnippet = createRawSnippet(() => ({
-	render: () => 'Tooltip contents'
+	render: () => '<span>Tooltip contents</span>'
 }));
 
 describe('CreditsPopup', () => {

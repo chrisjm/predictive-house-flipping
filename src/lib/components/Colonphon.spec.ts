@@ -16,7 +16,7 @@ describe('Colonphon', () => {
 
 	it('renders optional children content', () => {
 		const extraSnippet = createRawSnippet(() => ({
-			render: () => 'Additional credits'
+			render: () => '<span>Additional credits</span>'
 		}));
 		render(Colonphon, {
 			props: {
