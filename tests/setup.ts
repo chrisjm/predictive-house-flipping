@@ -21,6 +21,27 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
 	value: ResizeObserverMock
 });
 
+const defaultBoundingRect: DOMRect = {
+	width: 400,
+	height: 250,
+	top: 0,
+	left: 0,
+	bottom: 250,
+	right: 400,
+	x: 0,
+	y: 0,
+	toJSON() {
+		return {};
+	}
+};
+
+Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+	writable: true,
+	value() {
+		return defaultBoundingRect;
+	}
+});
+
 if (typeof window !== 'undefined') {
 	window.matchMedia =
 		window.matchMedia ||

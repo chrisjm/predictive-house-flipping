@@ -26,18 +26,25 @@
 
 	const margin = { top: 10, right: 10, bottom: 30, left: 20 };
 
+	function getNumericValue(value: GeoPrediction[keyof GeoPrediction]) {
+		return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+	}
+
+	function formatValue(value: GeoPrediction[keyof GeoPrediction]) {
+		return formatComma(getNumericValue(value));
+	}
+
 	const maxValue = $derived(
 		data.length
 			? Math.max(
 					...data.map((d) =>
-						Math.max(
-							(d[primaryKey] as number | undefined) ?? 0,
-							(d[secondaryKey] as number | undefined) ?? 0
-						)
+						Math.max(getNumericValue(d[primaryKey]), getNumericValue(d[secondaryKey]))
 					)
 				)
 			: 0
 	);
+
+	const yDomainMax = $derived(Math.max(maxValue + 1.1, 1));
 </script>
 
 <!-- NOTE: Need to specify the height not using a variable for TailwindCSS reasons -->
@@ -60,7 +67,7 @@
 		x="year"
 		xScale={scaleBand().padding(0.2)}
 		yScale={scaleLinear()}
-		yDomain={[0, maxValue + 1.1]}
+		yDomain={[0, yDomainMax]}
 		padding={margin}
 		tooltip={{ mode: 'bisect-x' }}
 	>
@@ -84,19 +91,21 @@
 			<Tooltip.List class="space-y-0.5">
 				<Tooltip.Item
 					label={primaryLabel}
-					value={formatComma(data[primaryKey])}
+					value={formatValue(data[primaryKey])}
 					color="oklch(63.7% 0.237 25.331)"
 					classes={{ color: 'opacity-70' }}
 				/>
 				<Tooltip.Item
 					label={secondaryLabel}
-					value={formatComma(data[secondaryKey])}
+					value={formatValue(data[secondaryKey])}
 					color="oklch(62.3% 0.214 259.815)"
 					classes={{ color: 'opacity-70' }}
 				/>
 				<Tooltip.Item
 					label="Difference"
-					value={formatComma(data[primaryKey] - data[secondaryKey])}
+					value={formatComma(
+						getNumericValue(data[primaryKey]) - getNumericValue(data[secondaryKey])
+					)}
 					valueClass="text-gray-600 dark:text-gray-400"
 				/>
 			</Tooltip.List>
