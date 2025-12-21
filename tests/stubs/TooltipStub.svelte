@@ -2,8 +2,13 @@
 	export let mouseX: number;
 	export let mouseY: number;
 
-	const historyKey = '__tooltipHistory';
-	const history = ((globalThis as any)[historyKey] ??= []);
+	type TooltipCoords = { mouseX: number; mouseY: number };
+	type GlobalWithTooltipHistory = typeof globalThis & {
+		__tooltipHistory: TooltipCoords[];
+	};
+
+	const historyKey: keyof GlobalWithTooltipHistory = '__tooltipHistory';
+	const history = ((globalThis as GlobalWithTooltipHistory)[historyKey] ??= []);
 
 	$: history.push({ mouseX, mouseY });
 </script>

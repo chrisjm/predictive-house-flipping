@@ -25,13 +25,18 @@ vi.mock('$lib/components/ProductTour.svelte', () => ({
 }));
 vi.mock('$lib/components/Tooltip.svelte', () => ({ default: TooltipStub }));
 
-const tooltipHistoryKey = '__tooltipHistory';
+type TooltipCoords = { mouseX: number; mouseY: number };
+type GlobalWithTooltipHistory = typeof globalThis & {
+	__tooltipHistory: TooltipCoords[];
+};
+
+const tooltipHistoryKey: keyof GlobalWithTooltipHistory = '__tooltipHistory';
 
 import Page from './+page.svelte';
 
 describe('Root page', () => {
 	beforeEach(() => {
-		(globalThis as any)[tooltipHistoryKey] = [];
+		(globalThis as GlobalWithTooltipHistory)[tooltipHistoryKey] = [];
 	});
 
 	it('renders the primary layout sections', () => {
@@ -57,9 +62,7 @@ describe('Root page', () => {
 		window.dispatchEvent(new MouseEvent('mousemove', { clientX: 120, clientY: 80 }));
 
 		await waitFor(() => {
-			const history: Array<{ mouseX: number; mouseY: number }> = (globalThis as any)[
-				tooltipHistoryKey
-			];
+			const history = (globalThis as GlobalWithTooltipHistory)[tooltipHistoryKey];
 			const latest = history.at(-1);
 			expect(latest).toMatchObject({ mouseX: 120, mouseY: 80 });
 		});
