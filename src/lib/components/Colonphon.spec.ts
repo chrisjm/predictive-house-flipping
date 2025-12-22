@@ -26,4 +26,30 @@ describe('Colonphon', () => {
 
 		expect(screen.getByText(/Additional credits/)).toBeInTheDocument();
 	});
+
+	it('allows overriding and resetting the technology links', () => {
+		const customLinks = [
+			{ name: 'Tool A', href: 'https://example.com/a' },
+			{ name: 'Tool B', href: 'https://example.com/b' }
+		];
+
+		render(Colonphon, {
+			props: {
+				links: customLinks
+			}
+		});
+
+		customLinks.forEach(({ name, href }) => {
+			const link = screen.getByRole('link', { name });
+			expect(link).toHaveAttribute('href', href);
+		});
+		expect(screen.queryByRole('link', { name: 'SvelteKit' })).not.toBeInTheDocument();
+
+		render(Colonphon, {
+			props: {
+				links: []
+			}
+		});
+		expect(screen.getByRole('link', { name: 'SvelteKit' })).toBeInTheDocument();
+	});
 });
