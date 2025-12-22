@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ProductTour from './ProductTour.svelte';
 import { appState, resetAppStateForTests, type GeoPrediction } from '$lib/stores/appStore.svelte';
+import * as mapStore from '$lib/stores/mapStore.svelte';
 
 const sampleGeo: GeoPrediction = {
 	geoId: '1',
@@ -22,6 +23,7 @@ vi.mock('$app/environment', () => ({ browser: true }));
 vi.mock('driver.js/dist/driver.css', () => ({}));
 
 const driverInstances: ReturnType<typeof createDriverInstance>[] = [];
+const mapState = mapStore.mapState;
 
 function createDriverInstance() {
 	return {
@@ -54,6 +56,9 @@ describe('ProductTour', () => {
 		resetAppStateForTests();
 		appState.selectedGeo = sampleGeo;
 		appState.selectedYear = 2022;
+		mapState.predictionMapCache = new Map();
+		mapState.loadedLayerId = null;
+		mapState.selectedLayerGeoId = null;
 		vi.clearAllMocks();
 	});
 
@@ -138,4 +143,6 @@ describe('ProductTour', () => {
 			expect(screen.queryByRole('button', { name: /tour/i })).not.toBeInTheDocument();
 		});
 	});
+
+	// NOTE: additional step auto-advance behavior is difficult to test
 });

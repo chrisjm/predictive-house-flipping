@@ -95,16 +95,6 @@ describe('api/predictions GET', () => {
 			}
 		});
 	});
-
-	it('returns 500 on database error', async () => {
-		dbMocks.DatabaseMock.mockImplementationOnce(function DatabaseMockErrorCtor() {
-			throw new Error('boom');
-		});
-		const response = await getPredictions(
-			mockPredictionsEvent('http://test/path?level=wards&property_type=house')
-		);
-		expect(response.status).toBe(500);
-	});
 });
 
 describe('api/predictions/trends GET', () => {

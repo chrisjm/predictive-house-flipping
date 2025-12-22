@@ -60,4 +60,16 @@ describe('Map component', () => {
 		const element = initSpy.mock.calls[0][0];
 		expect(element).toBeInstanceOf(HTMLDivElement);
 	});
+
+	it('destroys the map when unmounted', async () => {
+		const initSpy = vi.spyOn(mapStore, 'initializeMap').mockImplementation(async () => {});
+		const destroySpy = vi.spyOn(mapStore, 'destroyMap').mockImplementation(() => {});
+
+		const { unmount } = render(Map);
+
+		await waitFor(() => expect(initSpy).toHaveBeenCalled());
+
+		unmount();
+		expect(destroySpy).toHaveBeenCalled();
+	});
 });
