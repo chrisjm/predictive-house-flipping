@@ -25,6 +25,11 @@ class MapState {
 	colorScale = $state<((value: number) => string) | null>(null);
 	currentLayerRequestId = $state<number>(0);
 }
+
+export function clearMapStoreCachesForTests() {
+	predictionCache.clear();
+	metricsCache.clear();
+}
 export const mapState = new MapState();
 
 // NOTE: Actually West Englewood, Chicago
@@ -162,7 +167,7 @@ function getGeoKey(level: string, id: string | number | undefined | null): strin
 /**
  * Fetches prediction data from SQLite DB
  */
-async function getPredictionData(
+export async function getPredictionData(
 	level: GeoPrediction['geographicLevel'],
 	propertyType: string
 ): Promise<Map<string, Map<number, GeoPrediction>>> {
@@ -196,7 +201,7 @@ async function getPredictionData(
 		for (const pred of geoData) {
 			const geoKey = getGeoKey(level, pred.geoId);
 			if (!predictionMap.has(geoKey)) {
-				predictionMap.set(geoKey, new Map<number, GeoPrediction>());
+				predictionMap.set(geoKey, new SvelteMap<number, GeoPrediction>());
 			}
 			predictionMap.get(geoKey)!.set(pred.year, pred);
 		}

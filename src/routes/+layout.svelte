@@ -1,8 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import favicon from '$lib/assets/star_solid.svg';
-
-	let { children } = $props();
+	import type { Snippet } from 'svelte';
+	let { children } = $props<{ children?: Snippet }>();
 </script>
 
 <svelte:head>
